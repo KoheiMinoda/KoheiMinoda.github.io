@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://koheiminoda.github.io/sitemap.xml

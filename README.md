@@ -1,4 +1,4 @@
-# KoheiMINODA-portfolio
+# KoheiMinoda.github.io
 
 ├─ index.html  cfd.html  electronics.html  post.html
 ├─ blog.js  style.css
@@ -9,4 +9,5 @@
 │   └─ electronics/
 │       ├─ index.json
 │       └─ ele-01.json …
-└─ results/vortex.gif
+├─ sitemap.xml  robots.txt   ← Google Search Console に sitemap.xml を送信する
+└─ results/
