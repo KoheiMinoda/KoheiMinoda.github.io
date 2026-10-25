@@ -1,6 +1,6 @@
 {
-  "id": "POD Benchmark",
-  "title": "POD Benchmark for Square Cylinder",
+  "id": "POD Sample",
+  "title": "POD Sample for Square Cylinder",
   "date": "2026-09-29",
   "thumb": "results/CFD/01/mode_1.png",
   "tags": ["POD", "Benchmark", "Code_Saturne", "ALE", "k-ω SST"],
