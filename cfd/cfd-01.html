@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POD Sample for Square Cylinder — Kohei MINODA</title>
+  <meta name="description" content="Proper orthogonal decomposition (POD) is a data-driven technique that decomposes a flow field into a set of orthogonal modes ranked by their energy content…">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/cfd/cfd-01.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="POD Sample for Square Cylinder — Kohei MINODA">
+  <meta property="og:description" content="Proper orthogonal decomposition (POD) is a data-driven technique that decomposes a flow field into a set of orthogonal modes ranked by their energy content…">
+  <meta property="og:url" content="https://koheiminoda.github.io/cfd/cfd-01.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/CFD/01/mode_1.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
+  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "POD Sample for Square Cylinder",
+  "description": "Proper orthogonal decomposition (POD) is a data-driven technique that decomposes a flow field into a set of orthogonal modes ranked by their energy content…",
+  "inLanguage": "en",
+  "url": "https://koheiminoda.github.io/cfd/cfd-01.html",
+  "mainEntityOfPage": "https://koheiminoda.github.io/cfd/cfd-01.html",
+  "author": {
+    "@type": "Person",
+    "name": "Kohei Minoda",
+    "url": "https://koheiminoda.github.io/"
+  },
+  "datePublished": "2026-09-29",
+  "image": "https://koheiminoda.github.io/results/CFD/01/mode_1.png",
+  "keywords": "POD, Benchmark, Code_Saturne, ALE, k-ω SST"
+}
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-name" href="../index.html">Kohei MINODA</a>
+      <div class="nav-links">
+        <a href="../index.html">About</a>
+        <a href="../cfd.html">CFD</a>
+        <a href="../electronics.html">Electronics</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <article>
+      <a class="back-link" href="../cfd.html">← CFD</a>
+      <h1>POD Sample for Square Cylinder</h1>
+      <p class="post-date"><time datetime="2026-09-29">29 Sep 2026</time></p>
+      <ul class="tags"><li>POD</li><li>Benchmark</li><li>Code_Saturne</li><li>ALE</li><li>k-ω SST</li></ul>
+      <div class="post-body">
+        <h2>Introduction</h2>
+        <p>Proper orthogonal decomposition (POD) is a data-driven technique that decomposes a flow field into a set of orthogonal modes ranked by their energy content, thereby identifying the dominant coherent structures. In this study, the simulation of the flow around a square cylinder was first validated against the ERCOFTAC 2D-benchmark (Case 043) by comparing the drag and lift coefficients. POD was then applied to the validated flow field to extract its dominant modes.</p>
+        <h2>Key equation</h2>
+        <p>The hydrodynamic force acting on the cylinder is obtained by integrating the wall stress $\boldsymbol{\tau}_f$ over all boundary faces $f$ of the cylinder surface $\Gamma$, and is normalised by the dynamic pressure and the frontal area $A = H L_z$, where $H$ is the cylinder height, $L_z = 0.1H$ the spanwise length, $\rho$ the fluid density and $U_0$ the inlet velocity:</p>
+        <div class="tex">\[\boldsymbol{F}(t) = \sum_{f \in \Gamma} \boldsymbol{\tau}_f(t)\, S_f, \qquad C_d(t) = \frac{F_x(t)}{\frac{1}{2}\rho U_0^2 A}, \qquad C_l(t) = \frac{F_y(t)}{\frac{1}{2}\rho U_0^2 A}\]</div>
+        <p>The mean coefficients are computed over the $N$ time steps after the initial transient ($t_n \geq t_0 = 10\,\mathrm{s}$):</p>
+        <div class="tex">\[\bar{C}_d = \frac{1}{N} \sum_{n=1}^{N} C_d(t_n), \qquad \bar{C}_l = \frac{1}{N} \sum_{n=1}^{N} C_l(t_n)\]</div>
+        <p>The Strouhal number is determined from the dominant frequency $f_{\mathrm{peak}}$ of the fluctuating lift coefficient $C_l&#x27; = C_l - \bar{C}_l$, obtained as the peak of its Hann-windowed discrete Fourier transform:</p>
+        <div class="tex">\[St = \frac{f_{\mathrm{peak}} H}{U_0}, \qquad f_{\mathrm{peak}} = \underset{f &gt; 0}{\arg\max} \left| \mathcal{F}\left[ w_n\, C_l&#x27;(t_n) \right](f) \right|\]</div>
+        <h2>Setting</h2>
+        <p>The configuration follows the experiment of Lyn and Rodi (ERCOFTAC Case 043): flow past a square cylinder at $Re = 21{,}400$ with a blockage ratio of about $7\%$. A uniform, steady inflow velocity $U_0$ was imposed at the inlet, with the inlet values of $k$ and $\omega$ chosen to reproduce the free-stream turbulence intensity of $2\%$ reported in the experiment. The resulting flow is unsteady owing to periodic vortex shedding; statistics were therefore evaluated after the initial transient ($t \geq 10\,\mathrm{s}$), once the flow had reached a statistically stationary state.</p>
+        <div class="table-wrap"><table><caption>Table 1. Computational domain and mesh</caption><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td>Cylinder cross-section</td><td>Square, $H \times H$, $H = 0.04\,\mathrm{m}$</td></tr><tr><td>Upstream / downstream length</td><td>$20H$ / $50H$</td></tr><tr><td>Lateral extent</td><td>$\pm 7H$ (blockage ratio $H/14H \approx 7.1\%$)</td></tr><tr><td>Spanwise length</td><td>$0.1H$, 1 cell layer (quasi-2D)</td></tr><tr><td>Cell size on cylinder / far field</td><td>$H/40$ / $H/4$</td></tr><tr><td>Mesh type</td><td>Unstructured quadrilateral, extruded (Gmsh)</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><caption>Table 2. Flow conditions and boundary conditions</caption><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td>Fluid</td><td>Water, $\rho = 998\,\mathrm{kg/m^3}$, $\mu = 9.98 \times 10^{-4}\,\mathrm{Pa \cdot s}$</td></tr><tr><td>Inflow velocity</td><td>Uniform and steady, $U_0 = 0.535\,\mathrm{m/s}$</td></tr><tr><td>Reynolds number</td><td>$Re = \rho U_0 H / \mu = 21{,}400$</td></tr><tr><td>Inflow turbulence</td><td>Intensity $I = \sqrt{2k/3}\,/\,U_0 = 2\%$, length scale $\ell = 0.25H$ ($k = 1.717 \times 10^{-4}\,\mathrm{m^2/s^2}$, $\omega = 2.393\,\mathrm{s^{-1}}$)</td></tr><tr><td>Outlet</td><td>Free outlet</td></tr><tr><td>Top / bottom</td><td>Wall</td></tr><tr><td>Spanwise faces</td><td>Symmetry</td></tr><tr><td>Cylinder surface</td><td>No-slip wall</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><caption>Table 3. Numerical settings</caption><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td>Solver</td><td>Code_Saturne 9.0</td></tr><tr><td>Turbulence model</td><td>$k$-$\omega$ SST (URANS), two-scale log-law wall function</td></tr><tr><td>Pressure–velocity coupling</td><td>SIMPLEC (10–100 outer iterations per step)</td></tr><tr><td>Convection scheme (velocity)</td><td>Centered</td></tr><tr><td>Relaxation factors</td><td>Velocity 0.6, pressure 0.5</td></tr><tr><td>Time step</td><td>$\Delta t = 2.5 \times 10^{-4}\,\mathrm{s}$ ($U_0 \Delta t / H \approx 3.3 \times 10^{-3}$)</td></tr><tr><td>Simulated time</td><td>$60\,\mathrm{s}$; statistics for $t \geq 10\,\mathrm{s}$</td></tr><tr><td>Field output interval (POD snapshots)</td><td>$0.05\,\mathrm{s}$</td></tr></tbody></table></div>
+        <h2>Result</h2>
+        <figure><img src="../results/CFD/01/force_timeseries.png" alt="" loading="lazy"><figcaption>Figure 1. Time series of force coefficients</figcaption></figure>
+        <figure><img src="../results/CFD/01/pod_U_modes.png" alt="" loading="lazy"><figcaption>Figure 2. Modes of Ux and Uy</figcaption></figure>
+        <h2>Summary</h2>
+        <h2>Reference</h2>
+        <a class="link-card" href="http://cfd.mace.manchester.ac.uk/ercoftac/doku.php?id=cases:case043#" target="_blank" rel="noopener noreferrer"><span class="link-title">Benchmark Case 043 ↗</span><span class="link-host">cfd.mace.manchester.ac.uk</span></a>
+        <a class="link-card" href="https://www.nagare.or.jp/download/noauth.html?d=30-2rensai2.pdf&amp;dir=55" target="_blank" rel="noopener noreferrer"><span class="link-title">Proper Orthogonal Decomposition in Fluid Flow Analysis ↗</span><span class="link-host">www.nagare.or.jp</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="../index.html">Home</a></div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

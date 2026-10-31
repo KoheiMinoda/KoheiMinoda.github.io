@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsteady Heat Conduction Equation — Kohei MINODA</title>
+  <meta name="description" content="The unsteady heat conduction (diffusion) equation is the simplest model problem for studying how a partial differential equation is discretised in space and…">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/cfd/cfd-02.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Unsteady Heat Conduction Equation — Kohei MINODA">
+  <meta property="og:description" content="The unsteady heat conduction (diffusion) equation is the simplest model problem for studying how a partial differential equation is discretised in space and…">
+  <meta property="og:url" content="https://koheiminoda.github.io/cfd/cfd-02.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/CFD/02/heat2d.gif">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
+  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Unsteady Heat Conduction Equation",
+  "description": "The unsteady heat conduction (diffusion) equation is the simplest model problem for studying how a partial differential equation is discretised in space and…",
+  "inLanguage": "en",
+  "url": "https://koheiminoda.github.io/cfd/cfd-02.html",
+  "mainEntityOfPage": "https://koheiminoda.github.io/cfd/cfd-02.html",
+  "author": {
+    "@type": "Person",
+    "name": "Kohei Minoda",
+    "url": "https://koheiminoda.github.io/"
+  },
+  "datePublished": "2026-10-25",
+  "image": "https://koheiminoda.github.io/results/CFD/02/heat2d.gif",
+  "keywords": "FVM, TDMA, Crank–Nicolson, Heat Conduction, Fortran, Python"
+}
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-name" href="../index.html">Kohei MINODA</a>
+      <div class="nav-links">
+        <a href="../index.html">About</a>
+        <a href="../cfd.html">CFD</a>
+        <a href="../electronics.html">Electronics</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <article>
+      <a class="back-link" href="../cfd.html">← CFD</a>
+      <h1>Unsteady Heat Conduction Equation</h1>
+      <p class="post-date"><time datetime="2026-10-25">25 Oct 2026</time></p>
+      <ul class="tags"><li>FVM</li><li>TDMA</li><li>Crank–Nicolson</li><li>Heat Conduction</li><li>Fortran</li><li>Python</li></ul>
+      <div class="post-body">
+        <h2>Introduction</h2>
+        <p>The unsteady heat conduction (diffusion) equation is the simplest model problem for studying how a partial differential equation is discretised in space and marched in time. In this study, the equation was discretised with the finite volume method (FVM) and solved in two ways: (i) an explicit scheme (forward Euler), in which each new temperature is computed directly from known values, and (ii) an implicit Crank–Nicolson scheme, in which a tri-diagonal system of equations must be solved at every time step using the tri-diagonal matrix algorithm (TDMA). The 2D problem was solved with the line-by-line TDMA. All numerical results were compared with the analytical Fourier-series solution.</p>
+        <h2>Key equation</h2>
+        <p>The governing equation is the 1D (or 2D) heat conduction equation with thermal diffusivity $\alpha$ (here $\alpha = 1$, i.e. non-dimensional form):</p>
+        <div class="tex">\[\frac{\partial T}{\partial t} = \alpha \frac{\partial^2 T}{\partial x^2} \qquad \left( \text{2D:}\ \ \frac{\partial T}{\partial t} = \alpha \left( \frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial y^2} \right) \right)\]</div>
+        <p>With the initial condition $T(x,0) = 1$ and the boundary conditions $T(0,t) = T(1,t) = 0$, the analytical solution on $0 \le x \le 1$ is the Fourier series below. In 2D, the exact solution is simply the product $T_{2D}(x,y,t) = T(x,t)\,T(y,t)$.</p>
+        <div class="tex">\[T(x,t) = \sum_{m = 1,3,5,\dots} \frac{4}{m\pi} \sin(m\pi x)\, \exp\!\left(-\alpha (m\pi)^2 t\right)\]</div>
+        <p>Integrating the equation over a control volume of width $\Delta x$ and over one time step $\Delta t$ gives the θ-scheme, where the diffusive fluxes are a weighted average of the old ($n$) and new ($n+1$) time levels:</p>
+        <div class="tex">\[\Delta x \frac{T_i^{n+1} - T_i^n}{\Delta t} = \theta \left[ \frac{T_{i+1}^{n+1} - T_i^{n+1}}{\Delta x} - \frac{T_i^{n+1} - T_{i-1}^{n+1}}{\Delta x} \right] + (1-\theta) \left[ \frac{T_{i+1}^{n} - T_i^{n}}{\Delta x} - \frac{T_i^{n} - T_{i-1}^{n}}{\Delta x} \right]\]</div>
+        <p>$\theta = 0$ gives the explicit (forward Euler) scheme, $\theta = 1/2$ the Crank–Nicolson scheme and $\theta = 1$ the fully implicit scheme. The key non-dimensional parameter is the diffusion number (local Fourier number):</p>
+        <div class="tex">\[r = \frac{\alpha \Delta t}{\Delta x^2}\]</div>
+        <p>Explicit scheme. With $\theta = 0$, each new value is obtained directly from the old values:</p>
+        <div class="tex">\[T_i^{n+1} = T_i^n + r \left( T_{i+1}^n - 2T_i^n + T_{i-1}^n \right)\]</div>
+        <p>This is simple but only conditionally stable: interior cells require $r \le 1/2$. With cell-centred volumes, the first and last cells lie only $\Delta x / 2$ from the wall, so the boundary flux has a factor 2 and the stricter limit $r \le 1/3$ applies there:</p>
+        <div class="tex">\[T_1^{n+1} = T_1^n + r \left[ \left( T_2^n - T_1^n \right) - 2 \left( T_1^n - T_W \right) \right]\]</div>
+        <p>Implicit scheme and TDMA. With $\theta &gt; 0$, the unknown $T_i^{n+1}$ is coupled to its neighbours $T_{i\pm1}^{n+1}$, so each time step requires solving a linear system of the form</p>
+        <div class="tex">\[a_P T_i = a_E T_{i+1} + a_W T_{i-1} + S_u, \qquad a_E = a_W = \frac{\theta}{\Delta x}, \qquad a_P = a_E + a_W + \frac{\Delta x}{\Delta t}\]</div>
+        <p>where the source term $S_u$ contains only known values from the old time level. Because each equation involves only three unknowns, the matrix is tri-diagonal and can be solved in $O(N)$ operations by the TDMA (Thomas algorithm). In the forward elimination ($i = 1 \to N$), the lower diagonal is eliminated and each equation is rewritten as $T_i = P_i T_{i+1} + Q_i$:</p>
+        <div class="tex">\[P_i = \frac{a_E}{a_P - a_W P_{i-1}}, \qquad Q_i = \frac{S_{u,i} + a_W Q_{i-1}}{a_P - a_W P_{i-1}}\]</div>
+        <p>Since $P_N = 0$, the last value is known directly ($T_N = Q_N$), and the back substitution ($i = N \to 1$) recovers all the other temperatures one by one:</p>
+        <div class="tex">\[T_i = P_i\, T_{i+1} + Q_i\]</div>
+        <p>Line-by-line TDMA (2D). In 2D each node has four neighbours (E, W, N, S), so the matrix is no longer tri-diagonal. The line-by-line method solves one grid line at a time: along a row, the values on the neighbouring rows ($j \pm 1$) are treated as known and moved to the source term, which leaves a 1D tri-diagonal system that the TDMA can solve. An x-sweep (all rows) followed by a y-sweep (all columns) forms one iteration, and the iterations are repeated within each time step until the residual falls below $10^{-6}$.</p>
+        <div class="tex">\[a_P T_{i,j} - a_E T_{i+1,j} - a_W T_{i-1,j} = a_N T_{i,j+1}^{*} + a_S T_{i,j-1}^{*} + S_u \qquad (\,^{*}:\ \text{latest known values})\]</div>
+        <h2>Setting</h2>
+        <p>Both codes solve the same non-dimensional problem: a square plate initially at uniform temperature $T = 1$ whose boundaries are suddenly cooled to $T = 0$. The explicit solver was written in Fortran 90, and the implicit TDMA solver, including the step-by-step animation of the algorithm, in Python.</p>
+        <div class="table-wrap"><table><caption>Table 1. Problem definition</caption><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td>Domain</td><td>1D: $0 \le x \le 1$, 2D: $0 \le x, y \le 1$</td></tr><tr><td>Thermal diffusivity</td><td>$\alpha = 1$</td></tr><tr><td>Initial condition</td><td>$T = 1$</td></tr><tr><td>Boundary condition</td><td>$T = 0$ on all boundaries (Dirichlet)</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><caption>Table 2. Numerical settings</caption><thead><tr><th>Parameter</th><th>Explicit (1D, Fortran)</th><th>Implicit TDMA (1D / 2D, Python)</th></tr></thead><tbody><tr><td>Spatial discretisation</td><td>FVM, cell-centred</td><td>FVM, node-centred</td></tr><tr><td>Time integration</td><td>Forward Euler ($\theta = 0$)</td><td>Crank–Nicolson ($\theta = 0.5$)</td></tr><tr><td>Grid</td><td>$50$ cells, $\Delta x = 0.02$</td><td>$21$ nodes ($21 \times 21$ in 2D), $\Delta x = 0.05$</td></tr><tr><td>Diffusion number</td><td>$r = 0.25$ ($\le 1/3$, stable)</td><td>$r = 1$</td></tr><tr><td>Time step</td><td>$\Delta t = 1.0 \times 10^{-4}$ (1000 steps)</td><td>$\Delta t = 2.5 \times 10^{-3}$</td></tr><tr><td>End time</td><td>$t = 0.1$</td><td>1D: $t = 0.5$, 2D: $t = 0.25$</td></tr><tr><td>Linear solver</td><td>None (direct update)</td><td>TDMA (1D), line-by-line TDMA (2D), tolerance $10^{-6}$</td></tr></tbody></table></div>
+        <h2>Result</h2>
+        <p>Figure 1 shows the temperature profiles of the explicit solver every 200 steps ($t = 0, 0.02, \dots, 0.1$). Heat escapes through both walls, and the initially flat profile quickly relaxes into a sine-like shape whose amplitude decays exponentially, as expected from the dominant first Fourier mode $\sin(\pi x)\,e^{-\pi^2 t}$. At $t = 0.1$, the numerical solution lies on top of the analytical solution, with a maximum error of about $1.7 \times 10^{-6}$.</p>
+        <figure><img src="../results/CFD/02/T_profile.png" alt="Temperature profiles from the explicit solver compared with the exact solution" loading="lazy"><figcaption>Figure 1. Temperature profiles of the explicit scheme ($r = 0.25$) and the exact solution at $t = 0.1$</figcaption></figure>
+        <p>Figure 2 visualises how the TDMA solves one Crank–Nicolson time step. On the left, the forward elimination removes the lower diagonal row by row, turning the tri-diagonal matrix into a bi-diagonal one; at this stage no new temperature is known yet. The back substitution then determines the new temperatures one point at a time from the right end to the left. The animation then continues with time marching, and the centre temperature $T(0.5, t)$ follows the exact solution even at $r = 1$, a time step four times larger than the explicit scheme can stably use on the same grid.</p>
+        <figure><img src="../results/CFD/02/heat1d.gif" alt="Animation of the TDMA forward elimination and back substitution for 1D heat conduction" loading="lazy"><figcaption>Figure 2. 1D Crank–Nicolson solution by TDMA: matrix structure during elimination (left), temperature profile (top right) and centre temperature history (bottom right)</figcaption></figure>
+        <p>Figure 3 shows the 2D case solved by the line-by-line TDMA. The cyan frame marks the grid line currently being solved as a 1D problem. During the first iteration, the x-sweep and the y-sweep progressively propagate the effect of the cold boundaries into the plate, and repeated sweeps drive the residual below the tolerance. The centre temperature $T(0.5, 0.5, t)$ agrees well with the exact solution $T(0.5,t)^2$, and decays faster than in 1D because heat is lost through four walls instead of two.</p>
+        <figure><img src="../results/CFD/02/heat2d.gif" alt="Animation of the line-by-line TDMA for 2D heat conduction" loading="lazy"><figcaption>Figure 3. 2D Crank–Nicolson solution by line-by-line TDMA: temperature field with the line being solved (left), 1D problem on that line (top right) and centre temperature history (bottom right)</figcaption></figure>
+        <h2>Summary</h2>
+        <p></p>
+        <h2>Reference</h2>
+        <a class="link-card" href="https://www.utp.or.jp/book/b302011.html" target="_blank" rel="noopener noreferrer"><span class="link-title">数値流体工学 ↗</span><span class="link-host">www.utp.or.jp</span></a>
+        <a class="link-card" href="https://www.ctcms.nist.gov/~langer/oof2man/RegisteredClass-CrankNicolson.html" target="_blank" rel="noopener noreferrer"><span class="link-title">Crank-Nicolson (CrankNicolson) ↗</span><span class="link-host">www.ctcms.nist.gov</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="../index.html">Home</a></div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -1,7 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://koheiminoda.github.io/</loc></url>
-  <url><loc>https://koheiminoda.github.io/cfd.html</loc></url>
-  <url><loc>https://koheiminoda.github.io/electronics.html</loc></url>
-  <url><loc>https://koheiminoda.github.io/post.html?cat=cfd&amp;id=cfd-01</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://koheiminoda.github.io/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/cfd.html</loc>
+    <lastmod>2026-10-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/cfd.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/cfd.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/cfd.html"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/ja/cfd.html</loc>
+    <lastmod>2026-10-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/cfd.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/cfd.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/cfd.html"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/cfd/cfd-02.html</loc>
+    <lastmod>2026-10-25</lastmod>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/cfd/cfd-01.html</loc>
+    <lastmod>2026-09-29</lastmod>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/electronics.html</loc>
+    <lastmod>2026-10-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/electronics.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/electronics.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/electronics.html"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/ja/electronics.html</loc>
+    <lastmod>2026-10-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/electronics.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/electronics.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/electronics.html"/>
+  </url>
+  <url>
+    <loc>https://koheiminoda.github.io/electronics/ele-01.html</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
 </urlset>

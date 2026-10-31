@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED — Kohei MINODA</title>
+  <meta name="description" content="Notes to self after working through Chapters 1–5 of the Freenove ESP32-WROVER starter kit tutorial (Arduino IDE). The board is plugged into the GPIO extension…">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/electronics/ele-01.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED — Kohei MINODA">
+  <meta property="og:description" content="Notes to self after working through Chapters 1–5 of the Freenove ESP32-WROVER starter kit tutorial (Arduino IDE). The board is plugged into the GPIO extension…">
+  <meta property="og:url" content="https://koheiminoda.github.io/electronics/ele-01.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/electronics/01/02-ledon.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
+  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED",
+  "description": "Notes to self after working through Chapters 1–5 of the Freenove ESP32-WROVER starter kit tutorial (Arduino IDE). The board is plugged into the GPIO extension…",
+  "inLanguage": "en",
+  "url": "https://koheiminoda.github.io/electronics/ele-01.html",
+  "mainEntityOfPage": "https://koheiminoda.github.io/electronics/ele-01.html",
+  "author": {
+    "@type": "Person",
+    "name": "Kohei Minoda",
+    "url": "https://koheiminoda.github.io/"
+  },
+  "datePublished": "2026-10-31",
+  "image": "https://koheiminoda.github.io/results/electronics/01/02-ledon.jpg",
+  "keywords": "ESP32, Arduino, GPIO, PWM, Freenove"
+}
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-name" href="../index.html">Kohei MINODA</a>
+      <div class="nav-links">
+        <a href="../index.html">About</a>
+        <a href="../cfd.html">CFD</a>
+        <a href="../electronics.html">Electronics</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <article>
+      <a class="back-link" href="../electronics.html">← ELECTRONICS</a>
+      <h1>ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED</h1>
+      <p class="post-date"><time datetime="2026-10-31">31 Oct 2026</time></p>
+      <ul class="tags"><li>ESP32</li><li>Arduino</li><li>GPIO</li><li>PWM</li><li>Freenove</li></ul>
+      <div class="post-body">
+        <h2>What this is</h2>
+        <p>Notes to self after working through Chapters 1–5 of the Freenove ESP32-WROVER starter kit tutorial (Arduino IDE). The board is plugged into the GPIO extension board on a breadboard and powered and programmed over USB-C. This post just records what I built and the points I want to remember.</p>
+        <div class="table-wrap"><table><caption>What I did</caption><thead><tr><th>Ch.</th><th>Project</th><th>New idea</th></tr></thead><tbody><tr><td>1</td><td>Blink</td><td>digital output, current-limiting resistor</td></tr><tr><td>2</td><td>Button &amp; LED / table lamp</td><td>digital input, pull-up resistor, debouncing</td></tr><tr><td>3</td><td>LED bar flowing light</td><td>arrays and loops over many pins</td></tr><tr><td>4</td><td>Breathing LED / meteor light</td><td>PWM (LEDC), duty cycle</td></tr><tr><td>5</td><td>RGB LED colours</td><td>3-channel PWM, common anode</td></tr></tbody></table></div>
+        <h2>Ch.1 Blink</h2>
+        <p>Circuit: GPIO2 → 220 Ω → LED (long leg = anode +) → GND. Code: set the pin as an output in setup(), then switch it HIGH/LOW in loop(). Every Arduino sketch is setup() (runs once) plus loop() (runs forever).</p>
+        <pre><code>#define PIN_LED 2
+
+void setup() {
+  pinMode(PIN_LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(PIN_LED, HIGH);  // on
+  delay(1000);
+  digitalWrite(PIN_LED, LOW);   // off
+  delay(1000);
+}</code></pre>
+        <figure><img src="../results/electronics/01/01-led.jpg" alt="LED circuit on the breadboard" loading="lazy"><figcaption>Blink circuit (LED off)</figcaption></figure>
+        <figure><img src="../results/electronics/01/02-ledon.jpg" alt="Blue LED turned on" loading="lazy"><figcaption>Blink circuit (LED on)</figcaption></figure>
+        <p>Why the resistor matters: a GPIO pin outputs 3.3 V, and an LED drops a roughly fixed forward voltage $V_f$. The resistor takes the rest and sets the current:</p>
+        <div class="tex">\[I = \frac{V_{\mathrm{GPIO}} - V_f}{R}\]</div>
+        <p>With a red LED ($V_f \approx 2$ V) and 220 Ω this gives $I \approx 6$ mA, which is safe. Blue LEDs have $V_f \approx 3$ V, so the current is smaller and the LED a bit dimmer, but it is still clearly visible. Without the resistor the current is limited only by the pin, which can damage both the LED and the ESP32.</p>
+        <h2>Ch.2 Button &amp; LED</h2>
+        <p>The button is wired between GPIO13 and GND, with a 10 kΩ pull-up resistor to 3.3 V. When it is not pressed, the pin is pulled up to HIGH. When it is pressed, the pin is shorted to GND and reads LOW. So the logic is active-low: pressed = LOW. Without a pull-up (or pull-down) the input pin floats and reads random values.</p>
+        <pre><code>#define PIN_LED    2
+#define PIN_BUTTON 13
+
+void setup() {
+  pinMode(PIN_LED, OUTPUT);
+  pinMode(PIN_BUTTON, INPUT);   // external pull-up; INPUT_PULLUP uses the internal one
+}
+
+void loop() {
+  if (digitalRead(PIN_BUTTON) == LOW) digitalWrite(PIN_LED, HIGH);
+  else                                digitalWrite(PIN_LED, LOW);
+}</code></pre>
+        <p>Table lamp version: each press toggles the LED. Mechanical contacts bounce for a few ms, so one press can look like several presses. The fix is to check again after about 20 ms, then wait until the button is released:</p>
+        <pre><code>void loop() {
+  if (digitalRead(PIN_BUTTON) == LOW) {
+    delay(20);                                   // debounce
+    if (digitalRead(PIN_BUTTON) == LOW) {
+      digitalWrite(PIN_LED, !digitalRead(PIN_LED));  // toggle
+    }
+    while (digitalRead(PIN_BUTTON) == LOW);      // wait for release
+  }
+}</code></pre>
+        <figure><img src="../results/electronics/01/03-button.jpg" alt="Push button and LED circuit" loading="lazy"><figcaption>Button + LED (table lamp)</figcaption></figure>
+        <h2>Ch.3 LED bar flowing light</h2>
+        <p>A 10-segment LED bar, with each segment on its own GPIO and its own 220 Ω resistor. The pins go in an array, and a for-loop lights them one by one, forward and then backward.</p>
+        <pre><code>byte ledPins[] = {15, 2, 0, 4, 5, 18, 19, 21, 22, 23};
+int ledCount = sizeof(ledPins);
+
+void setup() {
+  for (int i = 0; i &lt; ledCount; i++) pinMode(ledPins[i], OUTPUT);
+}
+
+void loop() {
+  for (int i = 0; i &lt; ledCount; i++) {          // forward
+    digitalWrite(ledPins[i], HIGH); delay(100);
+    digitalWrite(ledPins[i], LOW);
+  }
+  for (int i = ledCount - 1; i &gt;= 0; i--) {     // backward
+    digitalWrite(ledPins[i], HIGH); delay(100);
+    digitalWrite(ledPins[i], LOW);
+  }
+}</code></pre>
+        <p>Note: on the WROVER, GPIO16/17 are used by the PSRAM, so they are skipped. Some other pins (0, 2, 12, 15) are strapping pins, which set the boot mode. They work as outputs, but if the board refuses to boot or upload, suspect what is connected to them.</p>
+        <figure><img src="../results/electronics/01/04-floater.jpg" alt="LED bar graph with one segment lit" loading="lazy"><figcaption>LED bar flowing light</figcaption></figure>
+        <h2>Ch.4 Analog &amp; PWM</h2>
+        <p>A digital pin is only on or off, but switching it fast and changing the fraction of time it is on (the duty cycle $D$) makes the LED look dimmer or brighter. The eye averages it out:</p>
+        <div class="tex">\[V_{\mathrm{avg}} = D \cdot 3.3\ \mathrm{V}, \qquad D = \frac{\text{duty}}{2^{\text{bits}} - 1}\]</div>
+        <p>On the ESP32 this is the LEDC peripheral: choose a frequency (e.g. 1 kHz, fast enough not to flicker) and a resolution (8 bits → duty 0–255). Breathing LED = ramp the duty up and down:</p>
+        <pre><code>#define PIN_LED 2
+#define CHN     0
+#define FRQ     1000
+#define PWM_BIT 8
+
+void setup() {
+  ledcAttachChannel(PIN_LED, FRQ, PWM_BIT, CHN);  // core 3.x
+}
+
+void loop() {
+  for (int i = 0; i &lt; 255; i++) { ledcWrite(PIN_LED, i); delay(10); }
+  for (int i = 255; i &gt; 0; i--) { ledcWrite(PIN_LED, i); delay(10); }
+}</code></pre>
+        <p>API gotcha: the older ESP32 Arduino core (2.x) used ledcSetup(chn, freq, bits) + ledcAttachPin(pin, chn) + ledcWrite(chn, duty). Core 3.x replaced these with ledcAttach / ledcAttachChannel, and ledcWrite now takes the pin. Old sample code fails to compile on the new core, so check the core version first. Meteor light (4.2) = the LED bar from Ch.3, but each segment gets a decreasing duty so a bright head is followed by a fading tail.</p>
+        <h2>Ch.5 RGB LED</h2>
+        <p>An RGB LED is three LEDs (R, G, B) in one package, each with its own resistor and PWM channel. Mixing the three duties gives any colour. The kit&#x27;s LED is common anode: the shared leg goes to 3.3 V, and a colour lights when its pin is pulled LOW. So the logic is inverted: write 255 − value.</p>
+        <pre><code>const byte ledPins[] = {15, 2, 4};   // R, G, B
+const byte chns[]    = {0, 1, 2};
+
+void setup() {
+  for (int i = 0; i &lt; 3; i++) ledcAttachChannel(ledPins[i], 1000, 8, chns[i]);
+}
+
+void setColor(int r, int g, int b) {
+  ledcWrite(ledPins[0], 255 - r);   // common anode -&gt; invert
+  ledcWrite(ledPins[1], 255 - g);
+  ledcWrite(ledPins[2], 255 - b);
+}
+
+void loop() {
+  setColor(random(256), random(256), random(256));  // random colour
+  delay(200);
+}</code></pre>
+        <p>The gradient version steps a 0–255 value through a colour wheel function, which maps it smoothly R → G → B → R, instead of picking random values.</p>
+        <figure><img src="../results/electronics/01/05-led.jpg" alt="RGB LED glowing green" loading="lazy"><figcaption>RGB LED</figcaption></figure>
+        <h2>Takeaways</h2>
+        <p>Always put a resistor in series with an LED: $R = (3.3 - V_f)/I$. Input pins need a pull-up or pull-down, otherwise they float; the button here is active-low. Buttons bounce, so debounce them. PWM gives fake analog: brightness ∝ duty. Check common anode vs common cathode, because it inverts the logic. Mind the WROVER pin limits (16/17 used by PSRAM, strapping pins) and the LEDC API change in core 3.x.</p>
+        <h2>Reference</h2>
+        <a class="link-card" href="https://github.com/Freenove/Freenove_ESP32_WROVER_Board" target="_blank" rel="noopener noreferrer"><span class="link-title">Freenove ESP32-WROVER Board (tutorial &amp; code) ↗</span><span class="link-host">github.com</span></a>
+        <a class="link-card" href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html" target="_blank" rel="noopener noreferrer"><span class="link-title">Arduino-ESP32 LEDC API ↗</span><span class="link-host">docs.espressif.com</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="../index.html">Home</a></div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

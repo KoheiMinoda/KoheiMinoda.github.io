@@ -2,9 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Electronics — Kohei MINODA</title>
-  <meta name="description" content="Electronics blog — hobby projects in marine instrumentation.">
+  <meta name="description" content="Electronics blog by Kohei Minoda — hobby projects with ESP32 and sensors, building toward instrumented floating models and an autonomous vessel.">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/electronics.html">
+  <link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/electronics.html">
+  <link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/electronics.html">
+  <link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/electronics.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Electronics — Kohei MINODA">
+  <meta property="og:description" content="Electronics blog by Kohei Minoda — hobby projects with ESP32 and sensors, building toward instrumented floating models and an autonomous vessel.">
+  <meta property="og:url" content="https://koheiminoda.github.io/electronics.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/electronics/01/02-ledon.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
@@ -17,26 +31,28 @@
         <a href="index.html">About</a>
         <a href="cfd.html">CFD</a>
         <a href="electronics.html" aria-current="page">Electronics</a>
+        <a class="lang-switch" href="ja/electronics.html" hreflang="ja" lang="ja">日本語</a>
       </div>
     </div>
   </nav>
-
   <main class="container">
     <h1>Electronics</h1>
     <p class="page-intro">Hobby projects — building toward instrumented floating models and an autonomous vessel.</p>
 
-    <div id="grid" class="post-grid"></div>
-    <p id="status" class="grid-status">Loading…</p>
+    <div class="post-grid">
+      <a class="post-card" href="electronics/ele-01.html" hreflang="en">
+        <div class="post-thumb"><img src="results/electronics/01/02-ledon.jpg" alt="ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED" loading="lazy"></div>
+        <div class="info">
+          <time class="post-date" datetime="2026-10-31">31 Oct 2026</time>
+          <h3 lang="en">ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED</h3>
+        </div>
+      </a>
+    </div>
   </main>
 
   <footer>
     <div class="container">© <span id="y"></span> Kohei MINODA · <a href="index.html">Home</a></div>
   </footer>
-
-  <script src="blog.js"></script>
-  <script>
-    renderIndex("electronics");
-    document.getElementById("y").textContent = new Date().getFullYear();
-  </script>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
 </body>
 </html>

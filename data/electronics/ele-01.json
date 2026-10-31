@@ -1,0 +1,62 @@
+{
+  "id": "ESP32 basics LED button PWM",
+  "title": "ESP32 Basics: LED, Button, LED Bar, PWM and RGB LED",
+  "date": "2026-10-31",
+  "thumb": "results/electronics/01/02-ledon.jpg",
+  "tags": ["ESP32", "Arduino", "GPIO", "PWM", "Freenove"],
+  "body": [
+    { "type": "h", "text": "What this is" },
+    { "type": "p", "text": "Notes to self after working through Chapters 1–5 of the Freenove ESP32-WROVER starter kit tutorial (Arduino IDE). The board is plugged into the GPIO extension board on a breadboard and powered and programmed over USB-C. This post just records what I built and the points I want to remember." },
+    { "type": "table", "caption": "What I did",
+      "head": ["Ch.", "Project", "New idea"],
+      "rows": [
+        ["1", "Blink", "digital output, current-limiting resistor"],
+        ["2", "Button & LED / table lamp", "digital input, pull-up resistor, debouncing"],
+        ["3", "LED bar flowing light", "arrays and loops over many pins"],
+        ["4", "Breathing LED / meteor light", "PWM (LEDC), duty cycle"],
+        ["5", "RGB LED colours", "3-channel PWM, common anode"]
+      ] },
+
+    { "type": "h", "text": "Ch.1 Blink" },
+    { "type": "p", "text": "Circuit: GPIO2 → 220 Ω → LED (long leg = anode +) → GND. Code: set the pin as an output in setup(), then switch it HIGH/LOW in loop(). Every Arduino sketch is setup() (runs once) plus loop() (runs forever)." },
+    { "type": "code", "text": "#define PIN_LED 2\n\nvoid setup() {\n  pinMode(PIN_LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(PIN_LED, HIGH);  // on\n  delay(1000);\n  digitalWrite(PIN_LED, LOW);   // off\n  delay(1000);\n}" },
+    { "type": "img", "src": "results/electronics/01/01-led.jpg", "alt": "LED circuit on the breadboard", "caption": "Blink circuit (LED off)" },
+    { "type": "img", "src": "results/electronics/01/02-ledon.jpg", "alt": "Blue LED turned on", "caption": "Blink circuit (LED on)" },
+    { "type": "p", "text": "Why the resistor matters: a GPIO pin outputs 3.3 V, and an LED drops a roughly fixed forward voltage $V_f$. The resistor takes the rest and sets the current:" },
+    { "type": "tex", "text": "I = \\frac{V_{\\mathrm{GPIO}} - V_f}{R}" },
+    { "type": "p", "text": "With a red LED ($V_f \\approx 2$ V) and 220 Ω this gives $I \\approx 6$ mA, which is safe. Blue LEDs have $V_f \\approx 3$ V, so the current is smaller and the LED a bit dimmer, but it is still clearly visible. Without the resistor the current is limited only by the pin, which can damage both the LED and the ESP32." },
+
+    { "type": "h", "text": "Ch.2 Button & LED" },
+    { "type": "p", "text": "The button is wired between GPIO13 and GND, with a 10 kΩ pull-up resistor to 3.3 V. When it is not pressed, the pin is pulled up to HIGH. When it is pressed, the pin is shorted to GND and reads LOW. So the logic is active-low: pressed = LOW. Without a pull-up (or pull-down) the input pin floats and reads random values." },
+    { "type": "code", "text": "#define PIN_LED    2\n#define PIN_BUTTON 13\n\nvoid setup() {\n  pinMode(PIN_LED, OUTPUT);\n  pinMode(PIN_BUTTON, INPUT);   // external pull-up; INPUT_PULLUP uses the internal one\n}\n\nvoid loop() {\n  if (digitalRead(PIN_BUTTON) == LOW) digitalWrite(PIN_LED, HIGH);\n  else                                digitalWrite(PIN_LED, LOW);\n}" },
+    { "type": "p", "text": "Table lamp version: each press toggles the LED. Mechanical contacts bounce for a few ms, so one press can look like several presses. The fix is to check again after about 20 ms, then wait until the button is released:" },
+    { "type": "code", "text": "void loop() {\n  if (digitalRead(PIN_BUTTON) == LOW) {\n    delay(20);                                   // debounce\n    if (digitalRead(PIN_BUTTON) == LOW) {\n      digitalWrite(PIN_LED, !digitalRead(PIN_LED));  // toggle\n    }\n    while (digitalRead(PIN_BUTTON) == LOW);      // wait for release\n  }\n}" },
+    { "type": "img", "src": "results/electronics/01/03-button.jpg", "alt": "Push button and LED circuit", "caption": "Button + LED (table lamp)" },
+
+    { "type": "h", "text": "Ch.3 LED bar flowing light" },
+    { "type": "p", "text": "A 10-segment LED bar, with each segment on its own GPIO and its own 220 Ω resistor. The pins go in an array, and a for-loop lights them one by one, forward and then backward." },
+    { "type": "code", "text": "byte ledPins[] = {15, 2, 0, 4, 5, 18, 19, 21, 22, 23};\nint ledCount = sizeof(ledPins);\n\nvoid setup() {\n  for (int i = 0; i < ledCount; i++) pinMode(ledPins[i], OUTPUT);\n}\n\nvoid loop() {\n  for (int i = 0; i < ledCount; i++) {          // forward\n    digitalWrite(ledPins[i], HIGH); delay(100);\n    digitalWrite(ledPins[i], LOW);\n  }\n  for (int i = ledCount - 1; i >= 0; i--) {     // backward\n    digitalWrite(ledPins[i], HIGH); delay(100);\n    digitalWrite(ledPins[i], LOW);\n  }\n}" },
+    { "type": "p", "text": "Note: on the WROVER, GPIO16/17 are used by the PSRAM, so they are skipped. Some other pins (0, 2, 12, 15) are strapping pins, which set the boot mode. They work as outputs, but if the board refuses to boot or upload, suspect what is connected to them." },
+    { "type": "img", "src": "results/electronics/01/04-floater.jpg", "alt": "LED bar graph with one segment lit", "caption": "LED bar flowing light" },
+
+    { "type": "h", "text": "Ch.4 Analog & PWM" },
+    { "type": "p", "text": "A digital pin is only on or off, but switching it fast and changing the fraction of time it is on (the duty cycle $D$) makes the LED look dimmer or brighter. The eye averages it out:" },
+    { "type": "tex", "text": "V_{\\mathrm{avg}} = D \\cdot 3.3\\ \\mathrm{V}, \\qquad D = \\frac{\\text{duty}}{2^{\\text{bits}} - 1}" },
+    { "type": "p", "text": "On the ESP32 this is the LEDC peripheral: choose a frequency (e.g. 1 kHz, fast enough not to flicker) and a resolution (8 bits → duty 0–255). Breathing LED = ramp the duty up and down:" },
+    { "type": "code", "text": "#define PIN_LED 2\n#define CHN     0\n#define FRQ     1000\n#define PWM_BIT 8\n\nvoid setup() {\n  ledcAttachChannel(PIN_LED, FRQ, PWM_BIT, CHN);  // core 3.x\n}\n\nvoid loop() {\n  for (int i = 0; i < 255; i++) { ledcWrite(PIN_LED, i); delay(10); }\n  for (int i = 255; i > 0; i--) { ledcWrite(PIN_LED, i); delay(10); }\n}" },
+    { "type": "p", "text": "API gotcha: the older ESP32 Arduino core (2.x) used ledcSetup(chn, freq, bits) + ledcAttachPin(pin, chn) + ledcWrite(chn, duty). Core 3.x replaced these with ledcAttach / ledcAttachChannel, and ledcWrite now takes the pin. Old sample code fails to compile on the new core, so check the core version first. Meteor light (4.2) = the LED bar from Ch.3, but each segment gets a decreasing duty so a bright head is followed by a fading tail." },
+
+    { "type": "h", "text": "Ch.5 RGB LED" },
+    { "type": "p", "text": "An RGB LED is three LEDs (R, G, B) in one package, each with its own resistor and PWM channel. Mixing the three duties gives any colour. The kit's LED is common anode: the shared leg goes to 3.3 V, and a colour lights when its pin is pulled LOW. So the logic is inverted: write 255 − value." },
+    { "type": "code", "text": "const byte ledPins[] = {15, 2, 4};   // R, G, B\nconst byte chns[]    = {0, 1, 2};\n\nvoid setup() {\n  for (int i = 0; i < 3; i++) ledcAttachChannel(ledPins[i], 1000, 8, chns[i]);\n}\n\nvoid setColor(int r, int g, int b) {\n  ledcWrite(ledPins[0], 255 - r);   // common anode -> invert\n  ledcWrite(ledPins[1], 255 - g);\n  ledcWrite(ledPins[2], 255 - b);\n}\n\nvoid loop() {\n  setColor(random(256), random(256), random(256));  // random colour\n  delay(200);\n}" },
+    { "type": "p", "text": "The gradient version steps a 0–255 value through a colour wheel function, which maps it smoothly R → G → B → R, instead of picking random values." },
+    { "type": "img", "src": "results/electronics/01/05-led.jpg", "alt": "RGB LED glowing green", "caption": "RGB LED" },
+
+    { "type": "h", "text": "Takeaways" },
+    { "type": "p", "text": "Always put a resistor in series with an LED: $R = (3.3 - V_f)/I$. Input pins need a pull-up or pull-down, otherwise they float; the button here is active-low. Buttons bounce, so debounce them. PWM gives fake analog: brightness ∝ duty. Check common anode vs common cathode, because it inverts the logic. Mind the WROVER pin limits (16/17 used by PSRAM, strapping pins) and the LEDC API change in core 3.x." },
+
+    { "type": "h", "text": "Reference" },
+    { "type": "url", "href": "https://github.com/Freenove/Freenove_ESP32_WROVER_Board", "text": "Freenove ESP32-WROVER Board (tutorial & code)" },
+    { "type": "url", "href": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html", "text": "Arduino-ESP32 LEDC API" }
+  ]
+}

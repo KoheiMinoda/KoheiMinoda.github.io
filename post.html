@@ -2,39 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>Kohei MINODA</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css">
-  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
-  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- 旧 URL（post.html?cat=cfd&id=cfd-01）から静的ページ（cfd/cfd-01.html）への転送用 -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), c = q.get("cat"), i = q.get("id"), ok = /^[A-Za-z0-9_-]+$/;
+      location.replace(ok.test(c || "") && ok.test(i || "") ? c + "/" + i + ".html" : "index.html");
+    })();
+  </script>
 </head>
 <body>
-  <nav class="nav">
-    <div class="nav-inner">
-      <a class="nav-name" href="index.html">Kohei MINODA</a>
-      <div class="nav-links">
-        <a href="index.html">About</a>
-        <a href="cfd.html">CFD</a>
-        <a href="electronics.html">Electronics</a>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container">
-    <article id="post">Loading…</article>
-  </main>
-
-  <footer>
-    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="index.html">Home</a></div>
-  </footer>
-
-  <script src="blog.js"></script>
-  <script>
-    renderPost();
-    document.getElementById("y").textContent = new Date().getFullYear();
-  </script>
+  <p><a href="index.html">Kohei MINODA</a></p>
 </body>
 </html>

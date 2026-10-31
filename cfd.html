@@ -2,9 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CFD — Kohei MINODA</title>
-  <meta name="description" content="CFD blog — hydrodynamics of heave plates for floating offshore wind turbines.">
+  <meta name="description" content="CFD blog by Kohei Minoda — notes and results on CFD simulations, numerical methods and the hydrodynamics of heave plates for floating offshore wind turbines.">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/cfd.html">
+  <link rel="alternate" hreflang="en" href="https://koheiminoda.github.io/cfd.html">
+  <link rel="alternate" hreflang="ja" href="https://koheiminoda.github.io/ja/cfd.html">
+  <link rel="alternate" hreflang="x-default" href="https://koheiminoda.github.io/cfd.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CFD — Kohei MINODA">
+  <meta property="og:description" content="CFD blog by Kohei Minoda — notes and results on CFD simulations, numerical methods and the hydrodynamics of heave plates for floating offshore wind turbines.">
+  <meta property="og:url" content="https://koheiminoda.github.io/cfd.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/CFD/02/heat2d.gif">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
@@ -17,26 +31,35 @@
         <a href="index.html">About</a>
         <a href="cfd.html" aria-current="page">CFD</a>
         <a href="electronics.html">Electronics</a>
+        <a class="lang-switch" href="ja/cfd.html" hreflang="ja" lang="ja">日本語</a>
       </div>
     </div>
   </nav>
-
   <main class="container">
     <h1>CFD</h1>
     <p class="page-intro">Notes and results on CFD simulations</p>
 
-    <div id="grid" class="post-grid"></div>
-    <p id="status" class="grid-status">Loading…</p>
+    <div class="post-grid">
+      <a class="post-card" href="cfd/cfd-02.html" hreflang="en">
+        <div class="post-thumb"><img src="results/CFD/02/heat2d.gif" alt="Unsteady Heat Conduction Equation" loading="lazy"></div>
+        <div class="info">
+          <time class="post-date" datetime="2026-10-25">25 Oct 2026</time>
+          <h3 lang="en">Unsteady Heat Conduction Equation</h3>
+        </div>
+      </a>
+      <a class="post-card" href="cfd/cfd-01.html" hreflang="en">
+        <div class="post-thumb"><img src="results/CFD/01/mode_1.png" alt="POD Sample for Square Cylinder" loading="lazy"></div>
+        <div class="info">
+          <time class="post-date" datetime="2026-09-29">29 Sep 2026</time>
+          <h3 lang="en">POD Sample for Square Cylinder</h3>
+        </div>
+      </a>
+    </div>
   </main>
 
   <footer>
     <div class="container">© <span id="y"></span> Kohei MINODA · <a href="index.html">Home</a></div>
   </footer>
-
-  <script src="blog.js"></script>
-  <script>
-    renderIndex("cfd");
-    document.getElementById("y").textContent = new Date().getFullYear();
-  </script>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
 </body>
 </html>
