@@ -261,6 +261,7 @@ footer {
 
 .post-body { margin-top: 8px; }
 .post-body p { margin: 16px 0; }
+.post-body h3 { margin: 26px 0 8px; }
 .post-body figure { margin: 22px 0; }
 .post-body img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
 .post-body figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }

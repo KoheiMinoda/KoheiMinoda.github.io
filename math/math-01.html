@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deriving the Axisymmetric Navier–Stokes Equations — Kohei MINODA</title>
+  <meta name="description" content="A step-by-step derivation of the axisymmetric Navier–Stokes equations: from the dot and cross products of the cylindrical basis vectors to the gradient, divergence, curl, vector Laplacian and convective term in cylindrical coordinates.">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/math/math-01.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Deriving the Axisymmetric Navier–Stokes Equations — Kohei MINODA">
+  <meta property="og:description" content="A step-by-step derivation of the axisymmetric Navier–Stokes equations: from the dot and cross products of the cylindrical basis vectors to the gradient, divergence, curl, vector Laplacian and convective term in cylindrical coordinates.">
+  <meta property="og:url" content="https://koheiminoda.github.io/math/math-01.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/math/01/cylindrical.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
+  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Deriving the Axisymmetric Navier–Stokes Equations",
+  "description": "A step-by-step derivation of the axisymmetric Navier–Stokes equations: from the dot and cross products of the cylindrical basis vectors to the gradient, divergence, curl, vector Laplacian and convective term in cylindrical coordinates.",
+  "inLanguage": "en",
+  "url": "https://koheiminoda.github.io/math/math-01.html",
+  "mainEntityOfPage": "https://koheiminoda.github.io/math/math-01.html",
+  "author": {
+    "@type": "Person",
+    "name": "Kohei Minoda",
+    "url": "https://koheiminoda.github.io/"
+  },
+  "datePublished": "2026-11-14",
+  "image": "https://koheiminoda.github.io/results/math/01/cylindrical.svg",
+  "keywords": "Vector Calculus, Cylindrical Coordinates, Navier–Stokes, Axisymmetric Flow"
+}
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-name" href="../index.html">Kohei MINODA</a>
+      <div class="nav-links">
+        <a href="../index.html">About</a>
+        <a href="../cfd.html">CFD</a>
+        <a href="../electronics.html">Electronics</a>
+        <a href="../math.html">Math</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <article>
+      <a class="back-link" href="../math.html">← MATH</a>
+      <h1>Deriving the Axisymmetric Navier–Stokes Equations</h1>
+      <p class="post-date"><time datetime="2026-11-14">14 Nov 2026</time></p>
+      <ul class="tags"><li>Vector Calculus</li><li>Cylindrical Coordinates</li><li>Navier–Stokes</li><li>Axisymmetric Flow</li></ul>
+      <div class="post-body">
+        <h2>Introduction</h2>
+        <p>Many flows in ocean engineering are, at least approximately, axisymmetric: a circular heave plate oscillating along its axis, a jet issuing from a round nozzle, flow in a pipe, or a vortex ring. For such flows it is natural to write the Navier–Stokes equations in cylindrical coordinates $(r, \theta, z)$ and to drop every $\theta$-derivative, which turns a 3D problem into a 2D one. The price is a set of extra terms such as $-u_\theta^2/r$ or $-u_r/r^2$ that do not appear in Cartesian coordinates.</p>
+        <p>This note derives these equations from scratch. The only ingredients are the dot and cross products of the local basis vectors and the single fact that, unlike the Cartesian basis, the cylindrical basis vectors change direction with $\theta$. Every extra term in the final equations can be traced back to this fact.</p>
+        <p>The order is: basis vectors → gradient → divergence → curl → Laplacian (scalar and vector) → convective term → Navier–Stokes in cylindrical coordinates → axisymmetric Navier–Stokes.</p>
+        <h2>1. Cylindrical coordinates and the local basis</h2>
+        <p>A point is described by its distance $r$ from the $z$-axis, the azimuthal angle $\theta$ measured from the $x$-axis, and the height $z$:</p>
+        <div class="tex">\[x = r\cos\theta, \qquad y = r\sin\theta, \qquad z = z\]</div>
+        <figure><img src="../results/math/01/cylindrical.svg" alt="Cylindrical coordinates (r, θ, z) with the local basis vectors e_r, e_θ and e_z drawn at a point" loading="lazy"><figcaption>Fig. 1. Cylindrical coordinates and the local orthonormal basis. Note that e_r and e_θ depend on the position (on θ), whereas e_z does not.</figcaption></figure>
+        <p>At each point we attach three unit vectors pointing in the directions in which $r$, $\theta$ and $z$ increase. Expressed in Cartesian components:</p>
+        <div class="tex">\[\mathbf{e}_r = (\cos\theta,\ \sin\theta,\ 0), \qquad \mathbf{e}_\theta = (-\sin\theta,\ \cos\theta,\ 0), \qquad \mathbf{e}_z = (0,\ 0,\ 1)\]</div>
+        <h3>Dot products</h3>
+        <p>Direct calculation shows that the three vectors are mutually orthogonal unit vectors, e.g. $\mathbf{e}_r\cdot\mathbf{e}_\theta = -\cos\theta\sin\theta + \sin\theta\cos\theta = 0$ and $\mathbf{e}_r\cdot\mathbf{e}_r = \cos^2\theta + \sin^2\theta = 1$:</p>
+        <div class="tex">\[\mathbf{e}_i \cdot \mathbf{e}_j = \delta_{ij} \qquad (i, j = r, \theta, z)\]</div>
+        <p>Hence any vector field is written as $\mathbf{A} = A_r\mathbf{e}_r + A_\theta\mathbf{e}_\theta + A_z\mathbf{e}_z$, and its components are simply $A_r = \mathbf{A}\cdot\mathbf{e}_r$, etc.</p>
+        <h3>Cross products</h3>
+        <p>The basis is right-handed. For example, $\mathbf{e}_r \times \mathbf{e}_\theta = (0,\ 0,\ \cos^2\theta + \sin^2\theta) = \mathbf{e}_z$. The cyclic relations</p>
+        <div class="tex">\[\mathbf{e}_r \times \mathbf{e}_\theta = \mathbf{e}_z, \qquad \mathbf{e}_\theta \times \mathbf{e}_z = \mathbf{e}_r, \qquad \mathbf{e}_z \times \mathbf{e}_r = \mathbf{e}_\theta\]</div>
+        <p>together with $\mathbf{a}\times\mathbf{b} = -\mathbf{b}\times\mathbf{a}$ give the full multiplication table below, which is used repeatedly when computing the curl.</p>
+        <div class="table-wrap"><table><caption>Table 1. Cross products (row) × (column)</caption><thead><tr><th>×</th><th>$\mathbf{e}_r$</th><th>$\mathbf{e}_\theta$</th><th>$\mathbf{e}_z$</th></tr></thead><tbody><tr><td>$\mathbf{e}_r$</td><td>$0$</td><td>$\mathbf{e}_z$</td><td>$-\mathbf{e}_\theta$</td></tr><tr><td>$\mathbf{e}_\theta$</td><td>$-\mathbf{e}_z$</td><td>$0$</td><td>$\mathbf{e}_r$</td></tr><tr><td>$\mathbf{e}_z$</td><td>$\mathbf{e}_\theta$</td><td>$-\mathbf{e}_r$</td><td>$0$</td></tr></tbody></table></div>
+        <h3>Derivatives of the basis vectors</h3>
+        <p>This is the key point of the whole derivation. None of the basis vectors depends on $r$ or $z$, but $\mathbf{e}_r$ and $\mathbf{e}_\theta$ rotate with $\theta$. Differentiating the Cartesian components:</p>
+        <div class="tex">\[\frac{\partial \mathbf{e}_r}{\partial \theta} = (-\sin\theta,\ \cos\theta,\ 0) = \mathbf{e}_\theta, \qquad \frac{\partial \mathbf{e}_\theta}{\partial \theta} = (-\cos\theta,\ -\sin\theta,\ 0) = -\mathbf{e}_r\]</div>
+        <div class="tex">\[\frac{\partial \mathbf{e}_i}{\partial r} = \frac{\partial \mathbf{e}_i}{\partial z} = \mathbf{0}, \qquad \frac{\partial \mathbf{e}_z}{\partial \theta} = \mathbf{0}\]</div>
+        <h3>Line element and scale factors</h3>
+        <p>Moving from $(r, \theta, z)$ to $(r+dr,\ \theta+d\theta,\ z+dz)$, the displacement is $dr$ in the radial direction, an arc of length $r\,d\theta$ in the azimuthal direction, and $dz$ vertically:</p>
+        <div class="tex">\[d\mathbf{l} = dr\,\mathbf{e}_r + r\,d\theta\,\mathbf{e}_\theta + dz\,\mathbf{e}_z, \qquad (h_r,\ h_\theta,\ h_z) = (1,\ r,\ 1)\]</div>
+        <p>The factor $r$ in front of $d\theta$ (the scale factor $h_\theta = r$) is where every $1/r$ in the following formulas comes from.</p>
+        <h2>2. Gradient and the nabla operator</h2>
+        <p>The gradient is defined so that, for any small displacement, $df = \nabla f \cdot d\mathbf{l}$. On the other hand, by the chain rule,</p>
+        <div class="tex">\[df = \frac{\partial f}{\partial r}dr + \frac{\partial f}{\partial \theta}d\theta + \frac{\partial f}{\partial z}dz\]</div>
+        <p>Writing $\nabla f = G_r\mathbf{e}_r + G_\theta\mathbf{e}_\theta + G_z\mathbf{e}_z$ and using the orthonormality of the basis, $\nabla f\cdot d\mathbf{l} = G_r\,dr + G_\theta\, r\,d\theta + G_z\,dz$. Comparing coefficients gives $G_r = \partial_r f$, $G_\theta = \frac{1}{r}\partial_\theta f$ and $G_z = \partial_z f$:</p>
+        <div class="tex">\[\nabla f = \frac{\partial f}{\partial r}\mathbf{e}_r + \frac{1}{r}\frac{\partial f}{\partial \theta}\mathbf{e}_\theta + \frac{\partial f}{\partial z}\mathbf{e}_z\]</div>
+        <p>So the nabla operator in cylindrical coordinates is</p>
+        <div class="tex">\[\nabla = \mathbf{e}_r\frac{\partial}{\partial r} + \frac{\mathbf{e}_\theta}{r}\frac{\partial}{\partial \theta} + \mathbf{e}_z\frac{\partial}{\partial z}\]</div>
+        <p>Important: when $\nabla$ acts on a vector field $\mathbf{A}$, the derivatives act on the basis vectors inside $\mathbf{A}$ as well as on its components, and the basis vectors standing in front of the derivatives are applied afterwards (with $\cdot$ or $\times$). In other words,</p>
+        <div class="tex">\[\nabla\cdot\mathbf{A} = \mathbf{e}_r\cdot\frac{\partial \mathbf{A}}{\partial r} + \frac{\mathbf{e}_\theta}{r}\cdot\frac{\partial \mathbf{A}}{\partial \theta} + \mathbf{e}_z\cdot\frac{\partial \mathbf{A}}{\partial z}, \qquad \nabla\times\mathbf{A} = \mathbf{e}_r\times\frac{\partial \mathbf{A}}{\partial r} + \frac{\mathbf{e}_\theta}{r}\times\frac{\partial \mathbf{A}}{\partial \theta} + \mathbf{e}_z\times\frac{\partial \mathbf{A}}{\partial z}\]</div>
+        <h2>3. Partial derivatives of a vector field</h2>
+        <p>Both the divergence and the curl need the three partial derivatives of $\mathbf{A} = A_r\mathbf{e}_r + A_\theta\mathbf{e}_\theta + A_z\mathbf{e}_z$. Since the basis does not depend on $r$ or $z$, these two are simple:</p>
+        <div class="tex">\[\frac{\partial \mathbf{A}}{\partial r} = \frac{\partial A_r}{\partial r}\mathbf{e}_r + \frac{\partial A_\theta}{\partial r}\mathbf{e}_\theta + \frac{\partial A_z}{\partial r}\mathbf{e}_z, \qquad \frac{\partial \mathbf{A}}{\partial z} = \frac{\partial A_r}{\partial z}\mathbf{e}_r + \frac{\partial A_\theta}{\partial z}\mathbf{e}_\theta + \frac{\partial A_z}{\partial z}\mathbf{e}_z\]</div>
+        <p>The $\theta$-derivative requires the product rule on each term:</p>
+        <div class="tex">\[\begin{aligned} \frac{\partial \mathbf{A}}{\partial \theta} &amp;= \frac{\partial (A_r\mathbf{e}_r)}{\partial \theta} + \frac{\partial (A_\theta\mathbf{e}_\theta)}{\partial \theta} + \frac{\partial (A_z\mathbf{e}_z)}{\partial \theta} \\ &amp;= \frac{\partial A_r}{\partial \theta}\mathbf{e}_r + A_r\underbrace{\frac{\partial \mathbf{e}_r}{\partial \theta}}_{\mathbf{e}_\theta} + \frac{\partial A_\theta}{\partial \theta}\mathbf{e}_\theta + A_\theta\underbrace{\frac{\partial \mathbf{e}_\theta}{\partial \theta}}_{-\mathbf{e}_r} + \frac{\partial A_z}{\partial \theta}\mathbf{e}_z \\ &amp;= \underbrace{\left(\frac{\partial A_r}{\partial \theta} - A_\theta\right)}_{P}\mathbf{e}_r + \underbrace{\left(\frac{\partial A_\theta}{\partial \theta} + A_r\right)}_{Q}\mathbf{e}_\theta + \frac{\partial A_z}{\partial \theta}\mathbf{e}_z \end{aligned}\]</div>
+        <p>The terms $-A_\theta$ and $+A_r$ are the only new ingredients compared with Cartesian coordinates. The shorthand $P$ and $Q$ will be reused for the second derivative in Section 6.</p>
+        <h2>4. Divergence</h2>
+        <p>Taking the dot products with the basis vectors picks out one component from each derivative:</p>
+        <div class="tex">\[\begin{aligned} \nabla\cdot\mathbf{A} &amp;= \mathbf{e}_r\cdot\frac{\partial \mathbf{A}}{\partial r} + \frac{\mathbf{e}_\theta}{r}\cdot\frac{\partial \mathbf{A}}{\partial \theta} + \mathbf{e}_z\cdot\frac{\partial \mathbf{A}}{\partial z} \\ &amp;= \frac{\partial A_r}{\partial r} + \frac{1}{r}\left(\frac{\partial A_\theta}{\partial \theta} + A_r\right) + \frac{\partial A_z}{\partial z} \end{aligned}\]</div>
+        <p>Using $\dfrac{\partial (rA_r)}{\partial r} = A_r + r\dfrac{\partial A_r}{\partial r}$, the first two $A_r$ terms combine into a single derivative:</p>
+        <div class="tex">\[\boxed{\ \nabla\cdot\mathbf{A} = \frac{1}{r}\frac{\partial (rA_r)}{\partial r} + \frac{1}{r}\frac{\partial A_\theta}{\partial \theta} + \frac{\partial A_z}{\partial z}\ }\]</div>
+        <p>The extra $A_r/r$ has a clear geometrical meaning: a purely radial field with constant $A_r$ still spreads out, because the circumference $2\pi r$ through which it flows grows with $r$.</p>
+        <h2>5. Curl</h2>
+        <p>The curl is split into three parts, each computed with Table 1.</p>
+        <p>(i) The $r$-part:</p>
+        <div class="tex">\[\mathbf{e}_r\times\frac{\partial \mathbf{A}}{\partial r} = \mathbf{e}_r\times\left(\frac{\partial A_r}{\partial r}\mathbf{e}_r + \frac{\partial A_\theta}{\partial r}\mathbf{e}_\theta + \frac{\partial A_z}{\partial r}\mathbf{e}_z\right) = \frac{\partial A_\theta}{\partial r}\mathbf{e}_z - \frac{\partial A_z}{\partial r}\mathbf{e}_\theta\]</div>
+        <p>(ii) The $\theta$-part, using $\partial\mathbf{A}/\partial\theta$ from Section 3 (the $\mathbf{e}_\theta$ term vanishes because $\mathbf{e}_\theta\times\mathbf{e}_\theta = \mathbf{0}$):</p>
+        <div class="tex">\[\begin{aligned} \frac{1}{r}\mathbf{e}_\theta\times\frac{\partial \mathbf{A}}{\partial \theta} &amp;= \frac{1}{r}\left\{\left(\frac{\partial A_r}{\partial \theta} - A_\theta\right)(\mathbf{e}_\theta\times\mathbf{e}_r) + \frac{\partial A_z}{\partial \theta}(\mathbf{e}_\theta\times\mathbf{e}_z)\right\} \\ &amp;= \frac{1}{r}\frac{\partial A_z}{\partial \theta}\mathbf{e}_r - \frac{1}{r}\frac{\partial A_r}{\partial \theta}\mathbf{e}_z + \frac{A_\theta}{r}\mathbf{e}_z \end{aligned}\]</div>
+        <p>(iii) The $z$-part:</p>
+        <div class="tex">\[\mathbf{e}_z\times\frac{\partial \mathbf{A}}{\partial z} = \mathbf{e}_z\times\left(\frac{\partial A_r}{\partial z}\mathbf{e}_r + \frac{\partial A_\theta}{\partial z}\mathbf{e}_\theta + \frac{\partial A_z}{\partial z}\mathbf{e}_z\right) = \frac{\partial A_r}{\partial z}\mathbf{e}_\theta - \frac{\partial A_\theta}{\partial z}\mathbf{e}_r\]</div>
+        <p>Collecting the three parts by basis vector:</p>
+        <div class="tex">\[\nabla\times\mathbf{A} = \left(\frac{1}{r}\frac{\partial A_z}{\partial \theta} - \frac{\partial A_\theta}{\partial z}\right)\mathbf{e}_r + \left(\frac{\partial A_r}{\partial z} - \frac{\partial A_z}{\partial r}\right)\mathbf{e}_\theta + \left(\frac{\partial A_\theta}{\partial r} + \frac{A_\theta}{r} - \frac{1}{r}\frac{\partial A_r}{\partial \theta}\right)\mathbf{e}_z\]</div>
+        <p>and, combining $\partial_r A_\theta + A_\theta/r = \frac{1}{r}\partial_r(rA_\theta)$ in the $z$-component,</p>
+        <div class="tex">\[\boxed{\ \nabla\times\mathbf{A} = \left(\frac{1}{r}\frac{\partial A_z}{\partial \theta} - \frac{\partial A_\theta}{\partial z}\right)\mathbf{e}_r + \left(\frac{\partial A_r}{\partial z} - \frac{\partial A_z}{\partial r}\right)\mathbf{e}_\theta + \frac{1}{r}\left(\frac{\partial (rA_\theta)}{\partial r} - \frac{\partial A_r}{\partial \theta}\right)\mathbf{e}_z\ }\]</div>
+        <p>The term $A_\theta/r$ is again geometric: a solid-body rotation $A_\theta = \Omega r$ has $\partial_r A_\theta = \Omega$, but its vorticity is $2\Omega$; the other half comes from the turning of $\mathbf{e}_\theta$.</p>
+        <h2>6. Laplacian</h2>
+        <h3>Scalar Laplacian</h3>
+        <p>The scalar Laplacian is $\nabla^2 f = \nabla\cdot\nabla f$. Inserting the components of the gradient, $(A_r, A_\theta, A_z) = (\partial_r f,\ \frac{1}{r}\partial_\theta f,\ \partial_z f)$, into the divergence formula:</p>
+        <div class="tex">\[\begin{aligned} \nabla^2 f &amp;= \frac{1}{r}\frac{\partial}{\partial r}\left(r\frac{\partial f}{\partial r}\right) + \frac{1}{r}\frac{\partial}{\partial \theta}\left(\frac{1}{r}\frac{\partial f}{\partial \theta}\right) + \frac{\partial}{\partial z}\left(\frac{\partial f}{\partial z}\right) \\ &amp;= \frac{1}{r}\left(\frac{\partial f}{\partial r} + r\frac{\partial^2 f}{\partial r^2}\right) + \frac{1}{r^2}\frac{\partial^2 f}{\partial \theta^2} + \frac{\partial^2 f}{\partial z^2} \end{aligned}\]</div>
+        <div class="tex">\[\boxed{\ \nabla^2 = \frac{\partial^2}{\partial r^2} + \frac{1}{r}\frac{\partial}{\partial r} + \frac{1}{r^2}\frac{\partial^2}{\partial \theta^2} + \frac{\partial^2}{\partial z^2}\ }\]</div>
+        <h3>Vector Laplacian</h3>
+        <p>In Cartesian coordinates the vector Laplacian is simply the scalar Laplacian applied to each component, $\nabla^2\mathbf{A} = \nabla^2 A_x\,\mathbf{e}_x + \nabla^2 A_y\,\mathbf{e}_y + \nabla^2 A_z\,\mathbf{e}_z$. Since $\mathbf{e}_x$, $\mathbf{e}_y$ and $\mathbf{e}_z$ are constant, this is the same as applying the operator above to the vector-valued function $\mathbf{A}(r, \theta, z)$ as a whole:</p>
+        <div class="tex">\[\nabla^2\mathbf{A} = \frac{\partial^2 \mathbf{A}}{\partial r^2} + \frac{1}{r}\frac{\partial \mathbf{A}}{\partial r} + \frac{1}{r^2}\frac{\partial^2 \mathbf{A}}{\partial \theta^2} + \frac{\partial^2 \mathbf{A}}{\partial z^2}\]</div>
+        <p>However, in cylindrical components it is not true that $(\nabla^2\mathbf{A})_r = \nabla^2 A_r$, because the $\theta$-derivatives also act on the basis vectors. The $r$- and $z$-derivatives are component-wise, as before:</p>
+        <div class="tex">\[\frac{\partial^2 \mathbf{A}}{\partial r^2} = \frac{\partial^2 A_r}{\partial r^2}\mathbf{e}_r + \frac{\partial^2 A_\theta}{\partial r^2}\mathbf{e}_\theta + \frac{\partial^2 A_z}{\partial r^2}\mathbf{e}_z, \qquad \frac{\partial^2 \mathbf{A}}{\partial z^2} = \frac{\partial^2 A_r}{\partial z^2}\mathbf{e}_r + \frac{\partial^2 A_\theta}{\partial z^2}\mathbf{e}_\theta + \frac{\partial^2 A_z}{\partial z^2}\mathbf{e}_z\]</div>
+        <p>For the second $\theta$-derivative, start from $\partial_\theta\mathbf{A} = P\mathbf{e}_r + Q\mathbf{e}_\theta + \partial_\theta A_z\,\mathbf{e}_z$ with $P = \partial_\theta A_r - A_\theta$ and $Q = \partial_\theta A_\theta + A_r$, and differentiate once more. It has exactly the same structure as the first derivative:</p>
+        <div class="tex">\[\begin{aligned} \frac{\partial^2 \mathbf{A}}{\partial \theta^2} &amp;= \frac{\partial P}{\partial \theta}\mathbf{e}_r + P\,\mathbf{e}_\theta + \frac{\partial Q}{\partial \theta}\mathbf{e}_\theta - Q\,\mathbf{e}_r + \frac{\partial^2 A_z}{\partial \theta^2}\mathbf{e}_z \\ &amp;= \left(\frac{\partial P}{\partial \theta} - Q\right)\mathbf{e}_r + \left(\frac{\partial Q}{\partial \theta} + P\right)\mathbf{e}_\theta + \frac{\partial^2 A_z}{\partial \theta^2}\mathbf{e}_z \\ &amp;= \left(\frac{\partial^2 A_r}{\partial \theta^2} - 2\frac{\partial A_\theta}{\partial \theta} - A_r\right)\mathbf{e}_r + \left(\frac{\partial^2 A_\theta}{\partial \theta^2} + 2\frac{\partial A_r}{\partial \theta} - A_\theta\right)\mathbf{e}_\theta + \frac{\partial^2 A_z}{\partial \theta^2}\mathbf{e}_z \end{aligned}\]</div>
+        <p>Adding the four contributions and grouping the terms that form the scalar Laplacian of each component:</p>
+        <div class="tex">\[\begin{aligned} \nabla^2\mathbf{A} &amp;= \left\{\frac{\partial^2 A_r}{\partial r^2} + \frac{1}{r}\frac{\partial A_r}{\partial r} + \frac{1}{r^2}\left(\frac{\partial^2 A_r}{\partial \theta^2} - 2\frac{\partial A_\theta}{\partial \theta} - A_r\right) + \frac{\partial^2 A_r}{\partial z^2}\right\}\mathbf{e}_r \\ &amp;\quad + \left\{\frac{\partial^2 A_\theta}{\partial r^2} + \frac{1}{r}\frac{\partial A_\theta}{\partial r} + \frac{1}{r^2}\left(\frac{\partial^2 A_\theta}{\partial \theta^2} + 2\frac{\partial A_r}{\partial \theta} - A_\theta\right) + \frac{\partial^2 A_\theta}{\partial z^2}\right\}\mathbf{e}_\theta \\ &amp;\quad + \left\{\frac{\partial^2 A_z}{\partial r^2} + \frac{1}{r}\frac{\partial A_z}{\partial r} + \frac{1}{r^2}\frac{\partial^2 A_z}{\partial \theta^2} + \frac{\partial^2 A_z}{\partial z^2}\right\}\mathbf{e}_z \end{aligned}\]</div>
+        <div class="tex">\[\boxed{\ \nabla^2\mathbf{A} = \left(\nabla^2 A_r - \frac{A_r}{r^2} - \frac{2}{r^2}\frac{\partial A_\theta}{\partial \theta}\right)\mathbf{e}_r + \left(\nabla^2 A_\theta - \frac{A_\theta}{r^2} + \frac{2}{r^2}\frac{\partial A_r}{\partial \theta}\right)\mathbf{e}_\theta + \nabla^2 A_z\,\mathbf{e}_z\ }\]</div>
+        <p>Here $\nabla^2 A_r$ etc. denote the scalar Laplacian of each component. The $z$-component has no extra term because $\mathbf{e}_z$ is constant. The result can be cross-checked with the identity $\nabla^2\mathbf{A} = \nabla(\nabla\cdot\mathbf{A}) - \nabla\times(\nabla\times\mathbf{A})$ and the formulas of Sections 4 and 5.</p>
+        <h2>7. Convective term</h2>
+        <p>The convective (advective) derivative uses the scalar operator $\mathbf{u}\cdot\nabla$. With $\mathbf{u} = u_r\mathbf{e}_r + u_\theta\mathbf{e}_\theta + u_z\mathbf{e}_z$ and the nabla operator of Section 2:</p>
+        <div class="tex">\[\mathbf{u}\cdot\nabla = u_r\frac{\partial}{\partial r} + \frac{u_\theta}{r}\frac{\partial}{\partial \theta} + u_z\frac{\partial}{\partial z}\]</div>
+        <p>Acting on a scalar, e.g. on a single component, it gives the familiar form:</p>
+        <div class="tex">\[(\mathbf{u}\cdot\nabla)u_r = u_r\frac{\partial u_r}{\partial r} + \frac{u_\theta}{r}\frac{\partial u_r}{\partial \theta} + u_z\frac{\partial u_r}{\partial z} \qquad (\text{similarly for } u_\theta,\ u_z)\]</div>
+        <p>Acting on the vector $\mathbf{u}$, the $\theta$-derivative again produces extra terms. Using the result of Section 3 with $\mathbf{A} = \mathbf{u}$:</p>
+        <div class="tex">\[\begin{aligned} (\mathbf{u}\cdot\nabla)\mathbf{u} &amp;= u_r\frac{\partial \mathbf{u}}{\partial r} + \frac{u_\theta}{r}\frac{\partial \mathbf{u}}{\partial \theta} + u_z\frac{\partial \mathbf{u}}{\partial z} \\ &amp;= u_r\left(\frac{\partial u_r}{\partial r}\mathbf{e}_r + \frac{\partial u_\theta}{\partial r}\mathbf{e}_\theta + \frac{\partial u_z}{\partial r}\mathbf{e}_z\right) \\ &amp;\quad + \frac{u_\theta}{r}\left\{\left(\frac{\partial u_r}{\partial \theta} - u_\theta\right)\mathbf{e}_r + \left(\frac{\partial u_\theta}{\partial \theta} + u_r\right)\mathbf{e}_\theta + \frac{\partial u_z}{\partial \theta}\mathbf{e}_z\right\} \\ &amp;\quad + u_z\left(\frac{\partial u_r}{\partial z}\mathbf{e}_r + \frac{\partial u_\theta}{\partial z}\mathbf{e}_\theta + \frac{\partial u_z}{\partial z}\mathbf{e}_z\right) \end{aligned}\]</div>
+        <p>Grouping by basis vector:</p>
+        <div class="tex">\[\boxed{\ (\mathbf{u}\cdot\nabla)\mathbf{u} = \left\{(\mathbf{u}\cdot\nabla)u_r - \frac{u_\theta^2}{r}\right\}\mathbf{e}_r + \left\{(\mathbf{u}\cdot\nabla)u_\theta + \frac{u_r u_\theta}{r}\right\}\mathbf{e}_\theta + (\mathbf{u}\cdot\nabla)u_z\,\mathbf{e}_z\ }\]</div>
+        <p>$-u_\theta^2/r$ is the centripetal acceleration: a fluid particle moving in a circle at constant speed still accelerates towards the axis. $u_r u_\theta/r$ expresses the conservation of angular momentum: since $\frac{D(r u_\theta)}{Dt} = r\frac{Du_\theta}{Dt} + u_r u_\theta$, a particle moving inwards ($u_r &lt; 0$) spins up, like a figure skater pulling in their arms.</p>
+        <h2>8. Navier–Stokes equations in cylindrical coordinates</h2>
+        <p>The incompressible Navier–Stokes equations, with density $\rho$, kinematic viscosity $\nu$ and pressure $p$ (body forces omitted), are</p>
+        <div class="tex">\[\nabla\cdot\mathbf{u} = 0, \qquad \frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\mathbf{u} = -\frac{1}{\rho}\nabla p + \nu\nabla^2\mathbf{u}\]</div>
+        <p>Substituting the divergence (Section 4), the gradient (Section 2), the convective term (Section 7) and the vector Laplacian (Section 6), and taking the $\mathbf{e}_r$, $\mathbf{e}_\theta$ and $\mathbf{e}_z$ components:</p>
+        <p>Continuity:</p>
+        <div class="tex">\[\frac{1}{r}\frac{\partial (r u_r)}{\partial r} + \frac{1}{r}\frac{\partial u_\theta}{\partial \theta} + \frac{\partial u_z}{\partial z} = 0\]</div>
+        <p>$r$-momentum:</p>
+        <div class="tex">\[\frac{\partial u_r}{\partial t} + u_r\frac{\partial u_r}{\partial r} + \frac{u_\theta}{r}\frac{\partial u_r}{\partial \theta} + u_z\frac{\partial u_r}{\partial z} - \frac{u_\theta^2}{r} = -\frac{1}{\rho}\frac{\partial p}{\partial r} + \nu\left(\nabla^2 u_r - \frac{u_r}{r^2} - \frac{2}{r^2}\frac{\partial u_\theta}{\partial \theta}\right)\]</div>
+        <p>$\theta$-momentum:</p>
+        <div class="tex">\[\frac{\partial u_\theta}{\partial t} + u_r\frac{\partial u_\theta}{\partial r} + \frac{u_\theta}{r}\frac{\partial u_\theta}{\partial \theta} + u_z\frac{\partial u_\theta}{\partial z} + \frac{u_r u_\theta}{r} = -\frac{1}{\rho r}\frac{\partial p}{\partial \theta} + \nu\left(\nabla^2 u_\theta - \frac{u_\theta}{r^2} + \frac{2}{r^2}\frac{\partial u_r}{\partial \theta}\right)\]</div>
+        <p>$z$-momentum:</p>
+        <div class="tex">\[\frac{\partial u_z}{\partial t} + u_r\frac{\partial u_z}{\partial r} + \frac{u_\theta}{r}\frac{\partial u_z}{\partial \theta} + u_z\frac{\partial u_z}{\partial z} = -\frac{1}{\rho}\frac{\partial p}{\partial z} + \nu\nabla^2 u_z\]</div>
+        <p>where $\nabla^2 = \partial_r^2 + \frac{1}{r}\partial_r + \frac{1}{r^2}\partial_\theta^2 + \partial_z^2$ is the scalar Laplacian.</p>
+        <h2>9. Axisymmetric Navier–Stokes equations</h2>
+        <p>A flow is axisymmetric when no quantity depends on $\theta$:</p>
+        <div class="tex">\[\frac{\partial}{\partial \theta}(\,\cdot\,) = 0 \qquad \text{for } u_r,\ u_\theta,\ u_z,\ p\]</div>
+        <p>All unknowns are then functions of $(r, z, t)$ only, and the problem becomes two-dimensional in the meridional $(r, z)$ plane. Every $\partial_\theta$ term in Section 8 drops out, and the Laplacian reduces to $\nabla^2 = \partial_r^2 + \frac{1}{r}\partial_r + \partial_z^2$. Note that the extra terms which do not contain $\partial_\theta$ (such as $-u_\theta^2/r$ and $-u_r/r^2$) remain: they come from the geometry, not from variations in $\theta$.</p>
+        <h3>Axisymmetric flow with swirl</h3>
+        <p>If the flow is allowed to rotate about the axis ($u_\theta \neq 0$, e.g. a swirling jet or a rotating disk), the equations are</p>
+        <div class="tex">\[\frac{1}{r}\frac{\partial (r u_r)}{\partial r} + \frac{\partial u_z}{\partial z} = 0\]</div>
+        <div class="tex">\[\frac{\partial u_r}{\partial t} + u_r\frac{\partial u_r}{\partial r} + u_z\frac{\partial u_r}{\partial z} - \frac{u_\theta^2}{r} = -\frac{1}{\rho}\frac{\partial p}{\partial r} + \nu\left(\frac{\partial^2 u_r}{\partial r^2} + \frac{1}{r}\frac{\partial u_r}{\partial r} - \frac{u_r}{r^2} + \frac{\partial^2 u_r}{\partial z^2}\right)\]</div>
+        <div class="tex">\[\frac{\partial u_\theta}{\partial t} + u_r\frac{\partial u_\theta}{\partial r} + u_z\frac{\partial u_\theta}{\partial z} + \frac{u_r u_\theta}{r} = \nu\left(\frac{\partial^2 u_\theta}{\partial r^2} + \frac{1}{r}\frac{\partial u_\theta}{\partial r} - \frac{u_\theta}{r^2} + \frac{\partial^2 u_\theta}{\partial z^2}\right)\]</div>
+        <div class="tex">\[\frac{\partial u_z}{\partial t} + u_r\frac{\partial u_z}{\partial r} + u_z\frac{\partial u_z}{\partial z} = -\frac{1}{\rho}\frac{\partial p}{\partial z} + \nu\left(\frac{\partial^2 u_z}{\partial r^2} + \frac{1}{r}\frac{\partial u_z}{\partial r} + \frac{\partial^2 u_z}{\partial z^2}\right)\]</div>
+        <p>There is no pressure term in the $\theta$-equation, because $\partial_\theta p = 0$. The swirl enters the meridional flow only through the centrifugal term $u_\theta^2/r$ in the $r$-equation.</p>
+        <h3>Axisymmetric flow without swirl</h3>
+        <p>For most practical cases, such as a circular plate oscillating along its axis, a round jet or pipe flow, there is no rotation: $u_\theta = 0$. The $\theta$-equation is then satisfied identically and the system reduces to three equations for $u_r$, $u_z$ and $p$:</p>
+        <div class="tex">\[\boxed{\ \begin{aligned} &amp;\frac{1}{r}\frac{\partial (r u_r)}{\partial r} + \frac{\partial u_z}{\partial z} = 0 \\ &amp;\frac{\partial u_r}{\partial t} + u_r\frac{\partial u_r}{\partial r} + u_z\frac{\partial u_r}{\partial z} = -\frac{1}{\rho}\frac{\partial p}{\partial r} + \nu\left(\frac{\partial^2 u_r}{\partial r^2} + \frac{1}{r}\frac{\partial u_r}{\partial r} - \frac{u_r}{r^2} + \frac{\partial^2 u_r}{\partial z^2}\right) \\ &amp;\frac{\partial u_z}{\partial t} + u_r\frac{\partial u_z}{\partial r} + u_z\frac{\partial u_z}{\partial z} = -\frac{1}{\rho}\frac{\partial p}{\partial z} + \nu\left(\frac{\partial^2 u_z}{\partial r^2} + \frac{1}{r}\frac{\partial u_z}{\partial r} + \frac{\partial^2 u_z}{\partial z^2}\right) \end{aligned}\ }\]</div>
+        <p>Compared with the 2D Cartesian equations in $(x, y)$, the differences are the factor $r$ in the continuity equation, the $\frac{1}{r}\partial_r$ terms in the viscous operator and the additional $-u_r/r^2$ in the radial equation. The radial viscous term can also be written compactly as</p>
+        <div class="tex">\[\frac{\partial^2 u_r}{\partial r^2} + \frac{1}{r}\frac{\partial u_r}{\partial r} - \frac{u_r}{r^2} = \frac{\partial}{\partial r}\left(\frac{1}{r}\frac{\partial (r u_r)}{\partial r}\right)\]</div>
+        <h3>Vorticity, stream function and the axis</h3>
+        <p>From the curl formula of Section 5, with $\partial_\theta = 0$ and $u_\theta = 0$, the vorticity has only an azimuthal component: the vortex lines are circles around the axis, as in a vortex ring.</p>
+        <div class="tex">\[\boldsymbol{\omega} = \nabla\times\mathbf{u} = \left(\frac{\partial u_r}{\partial z} - \frac{\partial u_z}{\partial r}\right)\mathbf{e}_\theta\]</div>
+        <p>The continuity equation is satisfied identically by the Stokes stream function $\psi(r, z)$; substituting shows that the two mixed derivatives cancel:</p>
+        <div class="tex">\[u_r = -\frac{1}{r}\frac{\partial \psi}{\partial z}, \qquad u_z = \frac{1}{r}\frac{\partial \psi}{\partial r} \quad\Longrightarrow\quad \frac{1}{r}\frac{\partial}{\partial r}\left(-\frac{\partial \psi}{\partial z}\right) + \frac{\partial}{\partial z}\left(\frac{1}{r}\frac{\partial \psi}{\partial r}\right) = 0\]</div>
+        <p>Finally, the terms with $1/r$ and $1/r^2$ look singular on the axis $r = 0$, but the flow itself is regular there. For a smooth axisymmetric field, $u_r$ and $u_\theta$ must vanish on the axis (a radial or azimuthal vector at $r = 0$ would have no well-defined direction) and $u_z$ must have zero radial slope. These are the conditions imposed at the axis in an axisymmetric CFD computation:</p>
+        <div class="tex">\[u_r = 0, \qquad u_\theta = 0, \qquad \frac{\partial u_z}{\partial r} = 0, \qquad \frac{\partial p}{\partial r} = 0 \qquad \text{at } r = 0\]</div>
+        <h2>Summary</h2>
+        <p>Every term that distinguishes the cylindrical equations from the Cartesian ones comes from the scale factor $h_\theta = r$ or from the rotation of the basis vectors, $\partial_\theta\mathbf{e}_r = \mathbf{e}_\theta$ and $\partial_\theta\mathbf{e}_\theta = -\mathbf{e}_r$.</p>
+        <div class="table-wrap"><table><caption>Table 2. Origin of the extra terms</caption><thead><tr><th>Term</th><th>Appears in</th><th>Origin / meaning</th></tr></thead><tbody><tr><td>$u_r/r$ (in $\frac{1}{r}\partial_r(r u_r)$)</td><td>Continuity</td><td>Scale factor $h_\theta = r$: the circumference grows with $r$</td></tr><tr><td>$-u_\theta^2/r$</td><td>$r$-momentum</td><td>Centripetal acceleration ($\partial_\theta\mathbf{e}_\theta = -\mathbf{e}_r$)</td></tr><tr><td>$+u_r u_\theta/r$</td><td>$\theta$-momentum</td><td>Conservation of angular momentum ($\partial_\theta\mathbf{e}_r = \mathbf{e}_\theta$)</td></tr><tr><td>$\frac{1}{r}\partial_r$</td><td>Viscous terms</td><td>Scale factor in the scalar Laplacian</td></tr><tr><td>$-u_r/r^2$, $-u_\theta/r^2$</td><td>Viscous terms</td><td>Second $\theta$-derivative of the rotating basis</td></tr><tr><td>$-\frac{2}{r^2}\partial_\theta u_\theta$, $+\frac{2}{r^2}\partial_\theta u_r$</td><td>Viscous terms (3D only)</td><td>Coupling between $u_r$ and $u_\theta$; vanishes for axisymmetric flow</td></tr></tbody></table></div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="../index.html">Home</a></div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

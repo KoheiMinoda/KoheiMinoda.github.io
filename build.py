@@ -40,11 +40,19 @@ CATEGORIES = {
                "intro": "趣味の電子工作。計測機能付きの浮体模型や自律航行船を目指して（記事は英語です）",
                "desc": "簑田康平の電子工作ブログ。ESP32 やセンサを使った趣味のプロジェクトの記録（記事は英語）。"},
     },
+    "math": {
+        "en": {"title": "Math",
+               "intro": "Step-by-step derivations of the mathematics behind fluid mechanics and CFD.",
+               "desc": "Math notes by Kohei Minoda — step-by-step derivations of vector calculus in curvilinear coordinates and the governing equations of fluid mechanics."},
+        "ja": {"title": "数学",
+               "intro": "流体力学・CFD の背景にある数学を一つずつ導出するノート（記事は英語です）",
+               "desc": "簑田康平の数学ノート。曲線座標でのベクトル解析や流体力学の支配方程式の導出（記事は英語）。"},
+    },
 }
 
 NAV = {
-    "en": [("About", "index.html"), ("CFD", "cfd.html"), ("Electronics", "electronics.html")],
-    "ja": [("プロフィール", "index.html"), ("CFD", "cfd.html"), ("電子工作", "electronics.html")],
+    "en": [("About", "index.html"), ("CFD", "cfd.html"), ("Electronics", "electronics.html"), ("Math", "math.html")],
+    "ja": [("プロフィール", "index.html"), ("CFD", "cfd.html"), ("電子工作", "electronics.html"), ("数学", "math.html")],
 }
 
 GENERATED = "<!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->"
@@ -193,6 +201,8 @@ def render_block(b, p):
     t = b.get("type")
     if t == "h":
         return f"<h2>{esc(b.get('text'))}</h2>"
+    if t == "h3":                                        # 小見出し
+        return f"<h3>{esc(b.get('text'))}</h3>"
     if t == "p":                                         # 数式は $...$ で書ける
         return f"<p>{esc(b.get('text'))}</p>"
     if t == "tex":                                       # ディスプレイ数式（TeX）
