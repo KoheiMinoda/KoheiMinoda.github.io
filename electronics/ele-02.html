@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- build.py で生成。直接編集しないでください（data/*.json を編集して python3 build.py） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 + MPU-6050: Measuring Tilt with an Accelerometer and Gyroscope — Kohei MINODA</title>
+  <meta name="description" content="Reading an MPU-6050 accelerometer/gyroscope with an ESP32 over I²C, converting raw values to physical units and tilt angles, and why a complementary filter is needed.">
+  <meta name="author" content="Kohei Minoda">
+  <link rel="canonical" href="https://koheiminoda.github.io/electronics/ele-02.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ESP32 + MPU-6050: Measuring Tilt with an Accelerometer and Gyroscope — Kohei MINODA">
+  <meta property="og:description" content="Reading an MPU-6050 accelerometer/gyroscope with an ESP32 over I²C, converting raw values to physical units and tilt angles, and why a complementary filter is needed.">
+  <meta property="og:url" content="https://koheiminoda.github.io/electronics/ele-02.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://koheiminoda.github.io/results/electronics/02/01-mpu6050.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <!-- 数式サポート（本文の $...$ や \( \) を描画） -->
+  <script>window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ESP32 + MPU-6050: Measuring Tilt with an Accelerometer and Gyroscope",
+  "description": "Reading an MPU-6050 accelerometer/gyroscope with an ESP32 over I²C, converting raw values to physical units and tilt angles, and why a complementary filter is needed.",
+  "inLanguage": "en",
+  "url": "https://koheiminoda.github.io/electronics/ele-02.html",
+  "mainEntityOfPage": "https://koheiminoda.github.io/electronics/ele-02.html",
+  "author": {
+    "@type": "Person",
+    "name": "Kohei Minoda",
+    "url": "https://koheiminoda.github.io/"
+  },
+  "datePublished": "2026-11-28",
+  "image": "https://koheiminoda.github.io/results/electronics/02/01-mpu6050.jpg",
+  "keywords": "ESP32, Arduino, I2C, MPU-6050, IMU, Freenove"
+}
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-name" href="../index.html">Kohei MINODA</a>
+      <div class="nav-links">
+        <a href="../index.html">About</a>
+        <a href="../cfd.html">CFD</a>
+        <a href="../electronics.html">Electronics</a>
+        <a href="../math.html">Math</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <article>
+      <a class="back-link" href="../electronics.html">← ELECTRONICS</a>
+      <h1>ESP32 + MPU-6050: Measuring Tilt with an Accelerometer and Gyroscope</h1>
+      <p class="post-date"><time datetime="2026-11-28">28 Nov 2026</time></p>
+      <ul class="tags"><li>ESP32</li><li>Arduino</li><li>I2C</li><li>MPU-6050</li><li>IMU</li><li>Freenove</li></ul>
+      <div class="post-body">
+        <h2>What this is</h2>
+        <p>Notes to self after Chapter 26 of the Freenove ESP32-WROVER tutorial: reading an MPU-6050 6-axis motion sensor (3-axis accelerometer + 3-axis gyroscope) over I²C and turning the raw data into tilt angles. This is the first sensor that is directly useful for my goal of instrumented floating models: strapped to a floater, it measures roll and pitch.</p>
+        <figure><img src="../results/electronics/02/01-mpu6050.jpg" alt="MPU-6050 module held in the hand, wired to the ESP32-WROVER on a breadboard" loading="lazy"><figcaption>MPU-6050 module (GY-521 board) connected to the ESP32-WROVER over I²C</figcaption></figure>
+        <h2>The sensor</h2>
+        <p>The MPU-6050 is a MEMS chip with a 3-axis accelerometer, a 3-axis gyroscope and a temperature sensor, each digitised by its own 16-bit ADC. It talks I²C at address 0x68 (0x69 if the AD0 pin is pulled high). The blue GY-521 breakout board adds a 3.3 V regulator and pull-up resistors on SDA/SCL, so it can be wired directly to the ESP32.</p>
+        <div class="table-wrap"><table><caption>Full-scale ranges and sensitivity (16-bit signed output, ±32768)</caption><thead><tr><th>Sensor</th><th>Range</th><th>Sensitivity</th></tr></thead><tbody><tr><td>Accelerometer</td><td>±2 / ±4 / ±8 / ±16 g</td><td>16384 / 8192 / 4096 / 2048 LSB/g</td></tr><tr><td>Gyroscope</td><td>±250 / ±500 / ±1000 / ±2000 °/s</td><td>131 / 65.5 / 32.8 / 16.4 LSB/(°/s)</td></tr></tbody></table></div>
+        <h2>Wiring</h2>
+        <p>Only four wires are needed. I²C uses two lines shared by all devices on the bus: SDA (data) and SCL (clock). On the ESP32 almost any GPIO can be used for I²C, so the pins are chosen in Wire.begin(SDA, SCL).</p>
+        <div class="table-wrap"><table><caption>Connections</caption><thead><tr><th>MPU-6050</th><th>ESP32</th></tr></thead><tbody><tr><td>VCC</td><td>3.3 V</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>SCL</td><td>GPIO14</td></tr><tr><td>SDA</td><td>GPIO13</td></tr></tbody></table></div>
+        <h2>Code</h2>
+        <p>The sketch uses the MPU6050_tockn library (install it from the Arduino Library Manager). It hides the register access and also computes angles. The core is short:</p>
+        <pre><code>#include &lt;MPU6050_tockn.h&gt;
+#include &lt;Wire.h&gt;
+
+#define SDA 13
+#define SCL 14
+
+MPU6050 mpu6050(Wire);
+long timer = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(SDA, SCL);           // I2C on GPIO13 / GPIO14
+  mpu6050.begin();                // wake up and configure the sensor
+  mpu6050.calcGyroOffsets(true);  // keep the sensor still during this!
+}
+
+void loop() {
+  mpu6050.update();               // call every loop: angles are integrated here
+  if (millis() - timer &gt; 500) {   // print only every 0.5 s
+    Serial.print(&quot;angleX: &quot;);   Serial.print(mpu6050.getAngleX());
+    Serial.print(&quot;\tangleY: &quot;); Serial.print(mpu6050.getAngleY());
+    Serial.print(&quot;\tangleZ: &quot;); Serial.println(mpu6050.getAngleZ());
+    timer = millis();
+  }
+}</code></pre>
+        <p>Two points I first got wrong. (1) calcGyroOffsets() averages a few thousand gyro samples at start-up and subtracts them as the zero offset, so the board must be still during the first few seconds. (2) update() must be called on every pass of loop(), not only when printing: the angle is obtained by integrating the gyro rate over the time between calls, so calling it only every 500 ms makes the integration coarse. That is why the tutorial&#x27;s version (update inside the 1 s timer) was changed to the one above.</p>
+        <h2>Raw values → physical units</h2>
+        <p>The tutorial&#x27;s first sketch reads the raw 16-bit integers (getRawAccX() etc.) and divides by the sensitivity:</p>
+        <div class="tex">\[a\,[\mathrm{g}] = \frac{a_{\mathrm{raw}}}{16384}, \qquad \omega\,[^\circ/\mathrm{s}] = \frac{\omega_{\mathrm{raw}}}{S_g}\]</div>
+        <pre><code>Serial.print((float)ax / 16384); Serial.print(&quot;g\t&quot;);
+Serial.print((float)gx / 131);   Serial.print(&quot;d/s\t&quot;);</code></pre>
+        <p>Lying flat and still, the accelerometer should read about $(0, 0, 1)$ g: it measures gravity, not just motion. Note on the gyro scale: 131 LSB/(°/s) is the value for the ±250 °/s range, but as far as I can tell from its source, MPU6050_tockn&#x27;s begin() sets the gyro to ±500 °/s, for which $S_g = 65.5$, and its own getGyroX() divides by 65.5. So with this library, dividing the raw gyro value by 131 gives half the true rate. The library&#x27;s getGyroX() / getAccX() return calibrated physical values and avoid the issue.</p>
+        <h2>Raw values → tilt angles</h2>
+        <h3>From the accelerometer</h3>
+        <p>When the sensor is not accelerating, the only measured acceleration is gravity, so its direction gives the tilt. Rotation about the x-axis (roll) and about the y-axis (pitch) are</p>
+        <div class="tex">\[\phi_{\mathrm{acc}} = \operatorname{atan2}\!\left(a_y,\ a_z\right), \qquad \theta_{\mathrm{acc}} = -\operatorname{atan2}\!\left(a_x,\ \sqrt{a_y^2 + a_z^2}\right)\]</div>
+        <p>(The library uses a slightly simplified form, $\operatorname{atan2}(a_y,\ a_z + |a_x|)$.) This angle never drifts, but it is noisy, and any real acceleration (vibration, a wave hitting the floater) is mistaken for tilt.</p>
+        <h3>From the gyroscope</h3>
+        <p>Integrating the angular rate over each time step $\Delta t$ gives a smooth angle that responds quickly:</p>
+        <div class="tex">\[\phi_{\mathrm{gyro}}^{\,n+1} = \phi^{\,n} + \omega_x\,\Delta t\]</div>
+        <p>But any small bias in $\omega_x$ is integrated too, so the angle drifts slowly without bound.</p>
+        <h3>Complementary filter</h3>
+        <p>The two errors live at opposite ends of the spectrum: the gyro is good at high frequency, the accelerometer at low frequency. getAngleX() / getAngleY() blend them with a complementary filter, with weights 0.98 / 0.02 in the library:</p>
+        <div class="tex">\[\phi^{\,n+1} = 0.98\left(\phi^{\,n} + \omega_x\,\Delta t\right) + 0.02\,\phi_{\mathrm{acc}}\]</div>
+        <p>Each step the gyro does the short-term tracking while the accelerometer pulls the angle slowly back towards the gravity reference, removing the drift. Equivalently it is a high-pass filter on the gyro angle plus a low-pass filter on the accelerometer angle with the same cut-off. With $\alpha = 0.98$, the time constant is</p>
+        <div class="tex">\[\tau = \frac{\alpha}{1 - \alpha}\,\Delta t \approx 49\,\Delta t\]</div>
+        <p>so a faster loop (smaller $\Delta t$) means a shorter time constant — another reason to call update() every loop.</p>
+        <h3>Why angleZ drifts</h3>
+        <p>Rotation about the vertical axis (yaw) does not change the direction of gravity, so the accelerometer cannot correct it. getAngleZ() is pure gyro integration and drifts slowly even when the sensor is still. A magnetometer (e.g. a 9-axis sensor) is needed for an absolute heading.</p>
+        <h2>Takeaways</h2>
+        <p>I²C needs only SDA, SCL, power and ground, and the ESP32 can put it on almost any pins. Keep the sensor still while the gyro offsets are calibrated. Check which full-scale range is actually configured before converting raw values. Accelerometer tilt is drift-free but noisy and fooled by real acceleration; gyro tilt is smooth but drifts; the complementary filter combines the strengths of both. Yaw cannot be corrected without a magnetometer. Next step for a floating model: log roll and pitch at a fixed, faster rate and check them against a known tilt.</p>
+        <h2>Reference</h2>
+        <a class="link-card" href="https://github.com/Freenove/Freenove_ESP32_WROVER_Board" target="_blank" rel="noopener noreferrer"><span class="link-title">Freenove ESP32-WROVER Board (tutorial &amp; code) ↗</span><span class="link-desc">Chapter 26: MPU6050 attitude sensor</span><span class="link-host">github.com</span></a>
+        <a class="link-card" href="https://github.com/tockn/MPU6050_tockn" target="_blank" rel="noopener noreferrer"><span class="link-title">MPU6050_tockn library ↗</span><span class="link-desc">Arduino library used in this post (offset calibration and complementary filter)</span><span class="link-host">github.com</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="y"></span> Kohei MINODA · <a href="../index.html">Home</a></div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
